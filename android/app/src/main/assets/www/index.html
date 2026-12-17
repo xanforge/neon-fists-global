@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Neon Fists: Global — 3D Fighting Game by Blxkhearted Xvn</title>
-<meta name="description" content="Neon Fists: Global by Blxkhearted Xvn — free 3D fighting game with 30 fighters and 30 global fight styles, interactable arenas, story, tournament, survival and ranked modes. Play in your browser.">
+<meta name="description" content="Neon Fists: Global by Blxkhearted Xvn — free true-3D fighting game with sidestep depth, orbiting camera and 4D dimension shift, 30 fighters and 30 global fight styles, interactable arenas, story, tournament, survival and ranked modes. Play in your browser.">
 <meta name="theme-color" content="#070812">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -30,6 +30,7 @@
   <canvas id="game" width="960" height="540" aria-label="Neon Fists fighting arena"></canvas>
   <div id="vignette" aria-hidden="true"></div>
   <div id="flashFx" aria-hidden="true"></div>
+  <div id="dimFx" aria-hidden="true"></div>
   <div class="letterbox top" aria-hidden="true"></div>
   <div class="letterbox bottom" aria-hidden="true"></div>
 
@@ -60,8 +61,10 @@
 
   <div id="touch" class="hidden">
     <div class="pad left-pad">
-      <button data-k="left" aria-label="Move left">◀</button>
-      <button data-k="right" aria-label="Move right">▶</button>
+      <button data-k="left" aria-label="Strafe left">◀</button>
+      <button data-k="right" aria-label="Strafe right">▶</button>
+      <button data-k="in" aria-label="Sidestep into depth"><b>⬆</b><small>IN</small></button>
+      <button data-k="out" aria-label="Sidestep out of depth"><b>⬇</b><small>OUT</small></button>
       <button data-k="jump" aria-label="Jump">▲</button>
     </div>
     <div class="pad right-pad">
@@ -70,6 +73,7 @@
       <button data-k="heavy" class="hvy"><b>💥</b><small>HEAVY</small></button>
       <button data-k="special" class="spc"><b>⚡</b><small>SPECIAL</small></button>
       <button data-k="throw" class="thr"><b>🤼</b><small>THROW</small></button>
+      <button data-k="dimension" class="dim"><b>🌀</b><small>4D</small></button>
     </div>
   </div>
 </div>

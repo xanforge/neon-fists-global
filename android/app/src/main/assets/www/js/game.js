@@ -23,9 +23,21 @@ const ATTACKS={
  air:{dmg:7,range:1.6,startup:80,active:140,recover:220,knock:0.09,stun:300,energy:8}
 };
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+/* ---- v6 true 3D arena + 4D dimension shift (pure logic, tested) ---- */
+const ARENA_RADIUS=6.4;
+const DIMENSION_COST=25,DIMENSION_MS=3200;
+function dist3(a,b){const dx=(b.x||0)-(a.x||0),dz=(b.z||0)-(a.z||0);return Math.hypot(dx,dz);}
+function radialDist(f){return Math.hypot(f.x||0,f.z||0);}
+function clampToArena(f,r){r=r||ARENA_RADIUS;const d=radialDist(f);if(d>r){f.x*=r/d;f.z*=r/d;}return f;}
+function facingVector(f,foe){const dx=foe.x-f.x,dz=(foe.z||0)-(f.z||0),d=Math.hypot(dx,dz)||1;return{x:dx/d,z:dz/d,dist:d,yaw:Math.atan2(dx,dz)};}
+function inRange3D(att,def,range){const fv=facingVector(att,def);const dot=fv.x*(att.fx!=null?att.fx:att.facing)+fv.z*(att.fz||0);return fv.dist<=range&&dot>=-0.2;}
+function sidestepVector(f,foe,dir){const fv=facingVector(f,foe);return{x:-fv.z*dir,z:fv.x*dir};}
+function dimensionReady(f){return f.energy>=DIMENSION_COST&&!(f.dimT>0);}
+function activateDimension(f){if(!dimensionReady(f))return false;f.energy-=DIMENSION_COST;f.dimT=DIMENSION_MS;return true;}
+function timeScaleFor(f,foe){if(f.dimT>0)return 1.12;if(foe&&foe.dimT>0)return 0.32;return 1;}
 const QUALITY_PRESETS={low:{label:'Low',pr:1,shadow:0,crowd:26,particles:0.45,props:0,glow:false},medium:{label:'Medium',pr:1.5,shadow:1024,crowd:56,particles:0.8,props:1,glow:true},high:{label:'High',pr:2,shadow:2048,crowd:96,particles:1.25,props:2,glow:true}};
 function autoQualityTier(mem,cores,minSide){mem=mem||4;cores=cores||4;return (mem>=6&&cores>=6&&(minSide||0)>=500)?'high':(mem>=3&&cores>=4)?'medium':'low';}
-function makeFighter(def,x,facing){return{def,x,y:0,vx:0,vy:0,facing,hp:def.hp,maxhp:def.hp,energy:25,state:'idle',stateT:0,attack:null,hitDone:false,blocking:false,combo:0,comboT:0,wins:0,flash:0,walkPhase:0,inputSeq:'',seqT:0,ko:false,down:0,launched:0,personality:personalityFor(def)};}
+function makeFighter(def,x,facing,z){return{def,x,z:z||0,y:0,vx:0,vz:0,vy:0,facing,fx:facing,fz:0,dimT:0,sidestep:0,hp:def.hp,maxhp:def.hp,energy:25,state:'idle',stateT:0,attack:null,hitDone:false,blocking:false,combo:0,comboT:0,wins:0,flash:0,walkPhase:0,inputSeq:'',seqT:0,ko:false,down:0,launched:0,personality:personalityFor(def)};}
 function checkComboString(def,seq){
  const combos=movesetFor(def).combos.slice().sort((a,b)=>b.seq.length-a.seq.length);
  for(const c of combos){if(seq.endsWith(c.seq))return c;}
@@ -41,7 +53,7 @@ function applyHit(att,def,atk,opts){
  if(dmgJuggle)dmg*=1.15;
  if(blocking)dmg*=0.12;
  def.hp=Math.max(0,def.hp-dmg);def.flash=140;
- def.vx=att.facing*atk.knock*(blocking?0.5:1);
+ const kb=atk.knock*(blocking?0.5:1);def.vx=(att.fx!=null?att.fx:att.facing)*kb;def.vz=(att.fz||0)*kb;
  if(!blocking){def.state='hit';def.stateT=atk.stun;def.attack=null;if(atk.unblockable||dmgJuggle||atk.knock>=0.16){def.launched=650;def.vy=Math.max(def.vy||0,0.13);def.y=Math.max(def.y,0.05);}if(atk.unblockable)def.down=900;}
  att.energy=clamp(att.energy+(atk.energy>0?atk.energy:0),0,100);
  def.energy=clamp(def.energy+5,0,100);
@@ -50,20 +62,23 @@ function applyHit(att,def,atk,opts){
 }
 function aiThink(ai,foe,diff,rnd){
  rnd=rnd||Math.random;const base=DIFF[diff]||DIFF.normal;const pers=PERSONALITIES[ai.personality||personalityFor(ai.def)]||PERSONALITIES.balanced;const d={react:clamp(base.react*pers.react,0,1),aggro:clamp(base.aggro*pers.aggro,0,1),block:clamp(base.block*pers.block,0,1),dmg:base.dmg};
- const dist=Math.abs(foe.x-ai.x);
- const out={left:false,right:false,jump:false,block:false,light:false,heavy:false,special:false,throw:false};
+ const dist=dist3(ai,foe),dx=foe.x-ai.x,dz=(foe.z||0)-(ai.z||0);
+ const out={left:false,right:false,in:false,out:false,jump:false,block:false,light:false,heavy:false,special:false,throw:false,dimension:false,world:true};
  if(ai.state==='hit'||ai.attack)return out;
+ if(ai.energy>=DIMENSION_COST&&dist<3.2&&foe.attack&&rnd()<0.3*d.react){out.dimension=true;return out;}
+ if(foe.attack&&dist<3&&rnd()<d.react*0.45){if(rnd()<0.5)out.in=true;else out.out=true;return out;} // sidestep evade in depth
  if(foe.attack&&dist<3&&rnd()<d.block){out.block=true;return out;}
  if(ai.energy>=50&&dist>3.4&&dist<8.5&&rnd()<(ai.personality==='zoner'?d.aggro*0.9:d.aggro*0.5)){out.special=true;return out;}
  if(dist<1.15&&rnd()<(ai.personality==='grappler'?0.42:0.1)*d.aggro){out.throw=true;return out;}
  if(ai.personality==='turtle'&&dist>2.2&&rnd()<0.55){out.block=true;return out;}
  if(ai.personality==='counter'&&foe.attack&&dist<3.6&&rnd()<0.75){out.block=true;return out;}
- if(dist>1.65){if(foe.x>ai.x)out.right=true;else out.left=true;if(rnd()<0.016*d.react)out.jump=true;return out;}
+ if(dist>1.65){if(Math.abs(dx)>0.35){if(dx>0)out.right=true;else out.left=true;}if(Math.abs(dz)>0.35){if(dz<0)out.in=true;else out.out=true;}if(rnd()<0.016*d.react)out.jump=true;return out;}
+ if(Math.abs(dz)>0.9){if(dz<0)out.in=true;else out.out=true;return out;} // re-align in depth before striking
  const r=rnd();
  if(r<d.aggro*0.55)out.light=true;
  else if(r<d.aggro*0.8)out.heavy=true;
  else if(r<d.aggro*0.8+d.block*0.25)out.block=true;
- else if(foe.x>ai.x)out.left=true;else out.right=true;
+ else if(rnd()<0.35){if(rnd()<0.5)out.in=true;else out.out=true;}else if(dx>0)out.left=true;else out.right=true;
  return out;
 }
 function roundWinner(p1,p2,timeLeft){
@@ -73,7 +88,7 @@ function roundWinner(p1,p2,timeLeft){
  return null;
 }
 function isCounterHold(def,now){return def.blocking&&def.blockStart&&now-def.blockStart<=200;}
-function hazardDamage(x){return Math.abs(x)>6.15?6:0;}
+function hazardDamage(x,z){return Math.hypot(x||0,z||0)>6.15?6:0;}
 function exCost(energy){return energy>=50?'special':energy>=25?'ex':null;}
 
 const PERSONALITIES={
@@ -334,5 +349,5 @@ function movesetFor(def){const famKey=styleFamily(def),fam=STYLE_MOVES[famKey];
   learnedCombos:lu.combos.length,hybrid,fusionCombos:fusionCombos.length};}
 function moveFor(def,type,idx){const ms=movesetFor(def);const list=ms[type]||ms.light;const m=list[Math.abs(idx||0)%list.length];return{name:m[0],anim:m[1],type};}
 
-if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,STYLE_MOVES,COMBO_SEQS,styleFamily,movesetFor,moveFor,CUSTOM_STYLES,SKIN_TONES,STYLE_LEVEL_XP,LEARNED_COMBOS_BY_LEVEL,styleLevel,styleProgressInfo,learnedUnlocks,awardStyleXp,sanitizeLearned,FUSION_WORDS,fusedFamilies,hybridStyleFor,fusionCombosFor,fusionComboBreakdown,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost};}
+if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,STYLE_MOVES,COMBO_SEQS,styleFamily,movesetFor,moveFor,CUSTOM_STYLES,SKIN_TONES,STYLE_LEVEL_XP,LEARNED_COMBOS_BY_LEVEL,styleLevel,styleProgressInfo,learnedUnlocks,awardStyleXp,sanitizeLearned,FUSION_WORDS,fusedFamilies,hybridStyleFor,fusionCombosFor,fusionComboBreakdown,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost,ARENA_RADIUS,DIMENSION_COST,DIMENSION_MS,dist3,radialDist,clampToArena,facingVector,inRange3D,sidestepVector,dimensionReady,activateDimension,timeScaleFor};}
 

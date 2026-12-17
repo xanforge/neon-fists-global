@@ -1,3 +1,12 @@
+## 6.0.0 — True 3D + 4D Dimension Shift
+- Free 3D movement: fighters roam the full circular arena (x+z), Q/E or touch IN/OUT sidestep into/out of depth with lean + afterimage trails; attacks, throws, projectiles, props, pickups, body-push, hazards and environment slams all resolve in 3D distance/facing, so sidestepping genuinely evades linear attacks
+- Orbiting camera: auto-tracks perpendicular to the fight axis (no flips), drag to orbit, wheel zoom, C resets; menu/select slow orbit, finisher orbit, combo zoom kept
+- Arena depth: tiered steps, crowd barrier ring, closer ring-side crowd, speaker stacks, graffiti panels, overhead lighting truss + jumbotron, floating holo rings, outer ground plane
+- Volumetric lighting: gradient light-beam cones from the truss with floor light pools, pulsing with the fight; shadows/ACES/rim/spotlights retained
+- Detailed meshes: baggier streetwear proportions (Def Jam direction), hood/pocket/drawstrings, elbow/knee pads, shin guards, knuckles, wristbands, back emblem, chunky sneakers with laces, contact blob shadows that track jump height
+- 4D Dimension Shift (R / touch 4D / P2 Enter, 25 energy, 3.2s): rival + projectiles + props + timer slow to ~1/3 while you speed up; rotating tesseract wireframe, chromatic arena hue shift, FOV warp, dimension overlay, ghost afterimages for both fighters. AI uses it and sidestep-evades
+- Honest limit: still procedural Three.js meshes, not mocap/hand-modelled Def Jam assets; "4D" is a time/dimension gameplay effect, not literal 4D geometry
+
 ## 5.1.0
 - Hybrid style fusion: when a learnt style reaches Level 2+, it fuses with the base style into a unique named style (e.g. Peek-a-Boo-Ginga Fusion; three families = Trinity, four+ = Circuit), renameable in the Creator
 - Fused identity everywhere: blended stance, signature fused moves in the light/heavy/throw/air rotation (e.g. Jab into Ginga Step Kick), shown in character select, Creator and Dojo

@@ -178,4 +178,32 @@ t('combined learnt styles fuse into unique hybrid style',()=>{
  assert.strictEqual(g.movesetFor(tri).combos.filter(c=>c.fusion).length,6);
 });
 
+// --- v6.0.0 true 3D + 4D ---
+t('true 3D: depth distance, facing vector, arena clamp, sidestep',()=>{
+ const a=g.makeFighter(g.FIGHTERS[0],-2,1,1.5),b=g.makeFighter(g.FIGHTERS[1],2,-1,-1.5);
+ assert.strictEqual(a.z,1.5);assert.strictEqual(g.dist3(a,b),5);
+ const fv=g.facingVector(a,b);assert(Math.abs(fv.x-0.8)<1e-9&&Math.abs(fv.z+0.6)<1e-9);
+ a.fx=fv.x;a.fz=fv.z;assert(g.inRange3D(a,b,5.1));assert(!g.inRange3D(a,b,4.9));
+ const sv=g.sidestepVector(a,b,1);assert(Math.abs(sv.x*fv.x+sv.z*fv.z)<1e-9,'sidestep perpendicular');
+ const c=g.makeFighter(g.FIGHTERS[0],9,1,9);g.clampToArena(c);assert(Math.abs(g.radialDist(c)-g.ARENA_RADIUS)<1e-9);
+ assert.strictEqual(g.hazardDamage(0,6.4),6);assert.strictEqual(g.hazardDamage(4,4),0);
+ // knockback travels in depth too
+ const d=g.makeFighter(g.FIGHTERS[1],0,-1,0);g.applyHit(a,d,g.ATTACKS.heavy);
+ assert(d.vx>0&&d.vz<0,'knockback vector '+d.vx+','+d.vz);
+});
+t('4D dimension shift: cost, time scale, AI sidesteps/approaches in depth',()=>{
+ const a=g.makeFighter(g.FIGHTERS[0],0,1,0),b=g.makeFighter(g.FIGHTERS[1],2,-1,2);
+ a.energy=20;assert(!g.activateDimension(a));assert.strictEqual(a.energy,20);
+ a.energy=60;assert(g.activateDimension(a));assert.strictEqual(a.energy,35);assert(a.dimT>0);
+ assert(g.timeScaleFor(a,b)>1);assert(g.timeScaleFor(b,a)<0.5);
+ assert(!g.activateDimension(a),'no re-trigger while active');
+ // AI far in depth moves in/out toward foe
+ const ai=g.makeFighter(g.FIGHTERS[1],0,1,3),foe=g.makeFighter(g.FIGHTERS[0],0.4,-1,-2);
+ const o=g.aiThink(ai,foe,'normal',()=>0.99);assert(o.in&&o.world,'AI closes depth');
+ // AI sidesteps an incoming attack sometimes
+ foe.x=1.6;foe.z=3;foe.attack={type:'heavy'};let steps=0;
+ for(let i=0;i<80;i++){const r=g.aiThink(ai,foe,'hard',Math.random);if(r.in||r.out)steps++;}
+ assert(steps>5,'AI sidestep evades '+steps);
+});
+
 console.log(n+' tests passed');

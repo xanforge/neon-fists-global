@@ -4,6 +4,9 @@ Original 3D arena fighting game by Blxkhearted Xvn. No copied characters, moves,
 
 **Play:** https://neon-fists-global.vercel.app
 
+## v6.0.0 True 3D + 4D
+Free sidestep depth movement (Q/E, touch IN/OUT) around the full circular arena, orbiting drag camera, volumetric light beams, tiered arena depth with barrier/speakers/truss/jumbotron, baggier streetwear meshes, and 4D Dimension Shift (R, 25 energy) that slows the rival/world while you speed up inside a rotating tesseract. See CHANGELOG.
+
 ## v2.0.0 highlights
 - Hit-stop, impact frames, announcer + per-city synth stage music, combo camera zoom, finisher cinematic
 - Throws, air combos/juggles, wake-up options, AI personalities, frame data + combo trials
@@ -26,9 +29,9 @@ Original 3D arena fighting game by Blxkhearted Xvn. No copied characters, moves,
 - Supporter pack is an honest waitlist placeholder — no checkout
 
 ## Controls
-- P1: A/D move, W jump, S block, F light, G heavy, H EX/special, T throw. Wake-up on knockdown: F roll / G reversal / S guard. Air: F/G mid-jump
-- P2 (local): Arrow keys move/jump/block, , light, . heavy, / EX/special
-- Touch: on-screen pad and LIGHT/HEAVY/BLK/SPECIAL/THROW buttons
+- P1: A/D strafe, Q/E sidestep in/out of depth, W jump, S block, F light, G heavy, H EX/special, T throw, R 4D Dimension Shift (25 energy). Drag orbit camera, wheel zoom, C reset. Wake-up: F roll / G reversal / S guard. Air: F/G mid-jump
+- P2 (local): Arrow keys strafe/jump/block, [ ] sidestep, , light, . heavy, / EX/special, Shift throw, Enter 4D
+- Touch: strafe + IN/OUT sidestep pad and LIGHT/HEAVY/BLK/SPECIAL/THROW/4D buttons
 
 ## Depth note (honest)
 Fighters share a procedural humanoid rig with per-fighter build (slim/stocky/heavy/tall), colours, skin/hair, accessory (cap, mask, hood, headband, mohawk, ponytail, bun, beard, chain, armband, beads, braid) and style-flavoured heavy attacks (kick styles kick, others power-punch), plus fully distinct style/combo/special/stat data. They are not 30 hand-modelled unique meshes.

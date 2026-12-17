@@ -135,3 +135,12 @@ code{color:var(--gold);font-size:12px}
 @media (max-height:480px){.panel{padding:12px}.logo{font-size:44px}.btn{padding:10px 16px}.preview .face{font-size:40px}}
 @media (orientation:portrait){.bar-wrap{width:38%}.portrait{display:none}#combo{top:15%}.title-panel{text-align:center}.title-panel .menu{align-items:center}.title-panel .row{justify-content:center}.title-panel .small-note{margin:12px auto 0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v6 true 3D + 4D dimension shift */
+#dimFx{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 42%,rgba(46,230,255,.28) 78%,rgba(196,77,255,.5) 100%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(46,230,255,.06) 3px 4px);mix-blend-mode:screen}
+body.dimension #dimFx{opacity:1}
+body.dimension #game{filter:saturate(1.45) contrast(1.12) hue-rotate(-14deg)}
+body.dimension #vignette{background:radial-gradient(ellipse at center,transparent 40%,rgba(20,0,60,.72) 100%)}
+.pad .dim{border-color:#2ee6ff;box-shadow:0 0 20px rgba(46,230,255,.75)}
+.pad.left-pad{max-width:56%}
+@media (max-width:640px){.pad button{width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px)}}
