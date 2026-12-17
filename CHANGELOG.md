@@ -1,3 +1,14 @@
+## 5.0.0
+- Custom Fighter Creator expanded: choose any of 30 fighting styles (+Custom), skin tone, hair/outfit colours, emoji, 14 accessories, live 3D preview, edit/delete saved fighters, style move/combo preview
+- Style Dojo: pick any fighter (custom or roster) and a style to learn; XP from wins (+60), losses (+25), KOs (+20), combos landed (+5), new trials (+10)
+- 5 levels per learned style unlock that family's real moves into your rotation (light → heavy → throw/air → all) plus 2/4/6/9/12 hybrid combos on throw-opener strings; multiple styles can be learned (28 base + up to 12 per style)
+- Progress persists per fighter, shown in character select, creator list and Dojo; learned moves/combos work in every mode and Training trials
+
+## 4.1.0
+- 28 combos per fighter (was 4): all 4-input strings over L=Light / H=Heavy / T=Throw-finisher, prefix-free so every string is reachable; signature combos kept first
+- Expanded real move pools per style family (5 light / 5 heavy / 2 throws), per-fighter combo names + move-by-move breakdowns
+- Character select shows combo count + first 6; full 28 in Training combo trials
+
 ## 4.0.0
 - Def Jam-style graphics overhaul: proportioned tapered-limb rig, clothing/face detail, style stances
 - Real fight moves per style family, distinct animation per move, 4 combos/fighter

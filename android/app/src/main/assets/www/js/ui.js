@@ -1,4 +1,4 @@
-// Neon Fists Global v4 — browser/UI/rendering (loaded after game.js logic)
+// Neon Fists Global v4.1 — browser/UI/rendering (loaded after game.js logic)
 const $=id=>document.getElementById(id);
 let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true};
 try{Object.assign(save,JSON.parse(localStorage.getItem('neonFistsSave')||'{}'));}catch(e){}
@@ -343,7 +343,7 @@ function menu(){
  document.body.classList.remove('cinematic');
  selArena=1;buildArena();
  p1=makeFighter(FIGHTERS[0],-2.2,1);p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();
- stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v4.0 &bull; Def Jam-style 3D Arena Fighter &bull; 30 Fighters + Boss + Custom</div>'+
+ stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v4.1 &bull; Def Jam-style 3D Arena Fighter &bull; 28 combos per fighter &bull; 30 Fighters + Boss + Custom</div>'+
  '<div class="menu"><button class="btn primary" id="mArcade"><span>🏆 Arcade Ladder</span></button><button class="btn" id="mStory"><span>🎬 Story Mode</span></button><button class="btn" id="mTourney"><span>🏟️ Tournament (8)</span></button><button class="btn" id="mSurvival"><span>🌊 Survival Endless</span></button><button class="btn" id="mRanked"><span>📈 Ranked (Async Ladder)</span></button><button class="btn" id="mVersus"><span>⚔️ Versus AI</span></button><button class="btn" id="mTrain"><span>🥋 Training + Trials</span></button><button class="btn" id="mCreator"><span>⭐ Custom Fighter Creator</span></button><button class="btn" id="mCodes"><span>🔑 Challenge / Replay Codes</span></button><button class="btn" id="m2p"><span>👥 Local 2P (keyboard)</span></button></div>'+
  '<div class="row"><label>Difficulty <select id="diffSel">'+Object.keys(DIFF).map(k=>'<option value="'+k+'"'+(save.difficulty===k?' selected':'')+'>'+DIFF[k].label+'</option>').join('')+'</select></label>'+
  '<label>Graphics <select id="qualitySel"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label>'+
@@ -471,7 +471,7 @@ function fighterCard(f,i,selected){
 function fighterPreview(f){
  return '<div class="preview" style="--pc:'+f.color+'" data-initial="'+f.name[0]+'"><div class="face">'+f.emoji+'</div><h3>'+f.name+'</h3><div class="sub">'+f.city+' &bull; '+f.style+'</div>'+
  statBar('Power',f.power,1.35)+statBar('Speed',f.speed,4.2)+statBar('Health',f.hp,135)+
- (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+'<br><b>Combos (4):</b><br>'+ms.combos.map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'</p><p>'+f.bio+'</p></div>';})();
+ (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+'<br><b>Combos ('+ms.combos.length+'):</b> L=Light H=Heavy T=Throw<br>'+ms.combos.slice(0,6).map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'<br><small>+ '+(ms.combos.length-6)+' more — full list in Training (pause)</small>'+'</p><p>'+f.bio+'</p></div>';})();
 }
 function selectScreen(){
  phase='select';
@@ -545,7 +545,7 @@ function storyCard(){
  show('<div class="panel"><div class="tag">'+(mode==='story'?'Story':'Arcade')+' — Fight '+(arcadeStep+1)+' of '+ladder.length+' &bull; '+arena().name+'</div>'+
  '<div class="vs-layout"><div class="vs-card" style="--pc:'+me.color+'"><div class="face">'+me.emoji+'</div><h3>'+me.name+'</h3><p>'+me.city+' &bull; '+me.style+'</p></div>'+
  '<div class="vs-badge">VS</div>'+
- '<div class="vs-card right" style="--pc:'+opp.color+'"><div class="face">'+opp.emoji+'</div><h3>'+opp.name+'</h3><p>'+opp.city+' &bull; '+opp.style+'</p><p>Special: <b>'+opp.special+'</b> &bull; Combos: '+opp.combos.map(c=>c.seq).join(' / ')+'</p></div></div>'+
+ '<div class="vs-card right" style="--pc:'+opp.color+'"><div class="face">'+opp.emoji+'</div><h3>'+opp.name+'</h3><p>'+opp.city+' &bull; '+opp.style+'</p><p>Special: <b>'+opp.special+'</b> &bull; Combos: '+movesetFor(opp).combos.length+' strings'+'</p></div></div>'+
  '<p class="story">'+storyText+'</p><div class="menu"><button class="btn primary" id="goBtn"><span>⚔️ FIGHT</span></button></div></div>');
  $('goBtn').onclick=()=>{selP2=ladder[arcadeStep];startMatch();};
 }
@@ -592,6 +592,7 @@ function inputFor(who){
 const prevInput={1:{},2:{}};
 function pressed(who,inp,key){const now=!!inp[key],was=!!prevInput[who][key];prevInput[who][key]=now;return now&&!was;}
 function startAttack(f,foe,type){
+ const inputType=type;
  if(f.y>0.15&&(type==='light'||type==='heavy'))type='air';
  const atk=ATTACKS[type];
  if(type==='special'){
@@ -612,7 +613,7 @@ function startAttack(f,foe,type){
  }
  f.moveIdx=(f.moveIdx||0)+1;f.attack={type,t:0,atk,move:moveFor(f.def,type==='ex'?'heavy':type,f.moveIdx)};f.hitDone=false;f.state='attack';if(type==='heavy'||type==='throw')announce(f.attack.move.name.toUpperCase(),520);
  if(type!=='special'){
-   f.inputSeq=(f.inputSeq+(type==='light'?'L':'H')).slice(-5);f.seqT=1400;
+   f.inputSeq=(f.inputSeq+(inputType==='light'?'L':inputType==='throw'?'T':'H')).slice(-4);f.seqT=1400;
    const c=checkComboString(f.def,f.inputSeq);
    if(c){f.pendingCombo=c;f.inputSeq='';}
  }
@@ -836,7 +837,7 @@ function endMatch(){
 }
 function pauseScreen(){
  paused=true;
- show('<div class="panel"><h2>Paused</h2>'+(mode==='training'?'<h3>Frame Data</h3><table class="moves"><tr><th>Move</th><th>Start</th><th>Active</th><th>Recover</th><th>Dmg</th><th>On Block</th></tr>'+frameData().map(r=>'<tr><td>'+r.move+'</td><td>'+r.startup+'f</td><td>'+r.active+'f</td><td>'+r.recovery+'f</td><td>'+r.damage+'</td><td>'+r.onBlock+'</td></tr>').join('')+'</table><h3>Combo Trials — '+p1.def.name+'</h3><p class="story">'+comboTrials(p1.def).map(t=>(save.trialsDone[p1.def.id+':'+t.seq]?'✅ ':'🎯 ')+t.goal).join('<br>')+'<br>Throw: <kbd>T</kbd> (unblockable, close) &bull; Air attack: Light/Heavy mid-jump, juggle airborne rivals &bull; Wake-up: on knockdown press Light=roll, Heavy=reversal, Block=guard.</p>':'')+(mode==='training'?'<table class="moves"><tr><th>Move</th><th>Input</th></tr><tr><td>Move / Jump / Block</td><td><kbd>A</kbd><kbd>D</kbd> / <kbd>W</kbd> / <kbd>S</kbd></td></tr><tr><td>Light / Heavy</td><td><kbd>F</kbd> / <kbd>G</kbd></td></tr><tr><td>'+p1.def.special+' (50 energy)</td><td><kbd>H</kbd></td></tr>'+p1.def.combos.map(c=>'<tr><td>'+c.name+'</td><td>'+c.seq.split('').join(' → ')+'</td></tr>').join('')+'</table>':'')+
+ show('<div class="panel"><h2>Paused</h2>'+(mode==='training'?'<h3>Frame Data</h3><table class="moves"><tr><th>Move</th><th>Start</th><th>Active</th><th>Recover</th><th>Dmg</th><th>On Block</th></tr>'+frameData().map(r=>'<tr><td>'+r.move+'</td><td>'+r.startup+'f</td><td>'+r.active+'f</td><td>'+r.recovery+'f</td><td>'+r.damage+'</td><td>'+r.onBlock+'</td></tr>').join('')+'</table><h3>Combo Trials ('+comboTrials(p1.def).length+') — '+p1.def.name+'</h3><p class="story">L=Light (F) &bull; H=Heavy (G) &bull; T=Throw (T, close). Land the full 4-input string for bonus damage.</p><p class="story">'+comboTrials(p1.def).map(t=>(save.trialsDone[p1.def.id+':'+t.seq]?'✅ ':'🎯 ')+t.goal).join('<br>')+'<br>Throw: <kbd>T</kbd> (unblockable, close) &bull; Air attack: Light/Heavy mid-jump, juggle airborne rivals &bull; Wake-up: on knockdown press Light=roll, Heavy=reversal, Block=guard.</p>':'')+(mode==='training'?'<table class="moves"><tr><th>Move</th><th>Input</th></tr><tr><td>Move / Jump / Block</td><td><kbd>A</kbd><kbd>D</kbd> / <kbd>W</kbd> / <kbd>S</kbd></td></tr><tr><td>Light / Heavy</td><td><kbd>F</kbd> / <kbd>G</kbd></td></tr><tr><td>'+p1.def.special+' (50 energy)</td><td><kbd>H</kbd></td></tr>'+'</table>':'')+
  '<div class="row"><label>Graphics <select id="pauseQuality"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label></div>'+
  '<div class="menu"><button class="btn primary" id="resumeBtn"><span>Resume</span></button><button class="btn" id="quitBtn"><span>Quit to Menu</span></button></div></div>');
  $('pauseQuality').onchange=e=>{save.quality=e.target.value;persist();applyQuality();buildArena();setModels();};

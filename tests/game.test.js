@@ -10,7 +10,7 @@ t('30 fighters, 30 distinct styles/cities/combos',()=>{
 t('combo strings unique-ish per fighter',()=>{
  const seqs=g.FIGHTERS.map(f=>f.combos.map(c=>c.seq).join('/'));
  assert(new Set(seqs).size>=20);
- assert.strictEqual(g.checkComboString(g.FIGHTERS[0],'LLH').name,'Jab-Jab-Cross');
+ assert.strictEqual(g.checkComboString(g.FIGHTERS[0],'LLHL').name,'Jab-Jab-Cross');
  assert.strictEqual(g.checkComboString(g.FIGHTERS[0],'HHH'),null);
 });
 t('hit applies damage, combo, energy',()=>{
@@ -94,8 +94,20 @@ t('graphics quality presets + auto tier',()=>{
  assert.strictEqual(g.autoQualityTier(2,2,360),'low');
 });
 // --- v4.0.0 real moves ---
-t('every fighter 4 combos + real named moves per style',()=>{
- g.FIGHTERS.forEach(f=>{const ms=g.movesetFor(f);assert.strictEqual(ms.combos.length,4,f.name);assert(ms.light.length>=3&&ms.heavy.length>=3&&ms.throw.length>=1&&ms.stance);ms.combos.forEach(c=>assert(c.seq&&c.name));});
+t('every fighter 28 combos + real named moves per style',()=>{
+ g.FIGHTERS.forEach(f=>{const ms=g.movesetFor(f);assert(ms.combos.length>=25,f.name+' combos '+ms.combos.length);assert.strictEqual(ms.combos.length,28,f.name);assert(ms.light.length>=5&&ms.heavy.length>=5&&ms.throw.length>=2&&ms.stance);
+  assert.strictEqual(new Set(ms.combos.map(c=>c.seq)).size,ms.combos.length,f.name+' unique seqs');
+  assert.strictEqual(new Set(ms.combos.map(c=>c.name)).size,ms.combos.length,f.name+' unique names');
+  const pool=new Set([...ms.light,...ms.heavy,...ms.throw].map(m=>m[0]));
+  ms.combos.forEach(c=>{assert(/^[LHT]{4}$/.test(c.seq),f.name+' '+c.seq);assert(c.name&&c.moves);
+   c.moves.split(' → ').forEach(m=>assert(pool.has(m),f.name+' move in pool: '+m));
+   assert.strictEqual(g.checkComboString(f,c.seq).seq,c.seq,f.name+' reachable '+c.seq);});
+  // prefix-free: no combo string is a prefix of another
+  ms.combos.forEach(a=>ms.combos.forEach(b=>{if(a!==b)assert(!b.seq.startsWith(a.seq)||a.seq.length===b.seq.length);}));});
+ assert(g.movesetFor(g.BOSS).combos.length>=25);
+ const custom=g.validateCustomFighter({name:'Test',style:'Muay Thai'});
+ assert(g.movesetFor(custom).combos.length>=25);
+ assert(g.comboTrials(g.FIGHTERS[0]).length>=25);
  const muay=g.movesetFor(g.FIGHTERS.find(f=>f.style==='Muay Thai'));
  assert(muay.heavy.some(m=>/Roundhouse|Knee/.test(m[0])));
  const judo=g.movesetFor(g.FIGHTERS.find(f=>f.style==='Judo'));
@@ -104,4 +116,38 @@ t('every fighter 4 combos + real named moves per style',()=>{
  assert(cap.heavy.some(m=>/Armada/.test(m[0])));
  assert.strictEqual(g.moveFor(g.FIGHTERS[0],'light',0).anim,'jab');
 });
+
+// --- v5.0.0 custom creator + style learning ---
+t('custom creator: all 30 styles, appearance, learned sanitized',()=>{
+ assert(g.CUSTOM_STYLES.length>=31);
+ g.CUSTOM_STYLES.forEach(st=>assert.strictEqual(g.validateCustomFighter({name:'X',style:st}).style,st));
+ const f=g.validateCustomFighter({name:'Nova',style:'Capoeira',skin:'#5d3a1e',hair:'#00ffcc',emoji:'🐉',accessory:'braid',learned:{muay:950,bogus:5,boxing:-3}});
+ assert.strictEqual(f.skin,'#5d3a1e');assert.strictEqual(f.hair,'#00ffcc');assert.strictEqual(f.emoji,'🐉');
+ assert.deepStrictEqual(f.learned,{muay:950});
+ assert.strictEqual(g.validateCustomFighter({name:'X',skin:'red'}).skin,'#c98a5a');
+});
+t('style learning levels unlock moves + hybrid combos',()=>{
+ assert.strictEqual(g.styleLevel(0),0);assert.strictEqual(g.styleLevel(100),1);
+ assert.strictEqual(g.styleLevel(899),3);assert.strictEqual(g.styleLevel(1400),5);
+ const base=g.validateCustomFighter({name:'Nova',style:'Street Boxing'});
+ assert.strictEqual(g.movesetFor(base).combos.length,28);
+ const l1=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{muay:100}});
+ const ms1=g.movesetFor(l1);
+ assert.strictEqual(ms1.combos.length,30);assert(ms1.light.some(m=>/Teep/.test(m[0])));
+ assert(!ms1.heavy.some(m=>/Roundhouse/.test(m[0])),'heavy locked at lv1');
+ const l5=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{muay:1400,capoeira:1400}});
+ const ms5=g.movesetFor(l5);
+ assert.strictEqual(ms5.combos.length,28+24);
+ assert(ms5.heavy.some(m=>/Roundhouse/.test(m[0]))&&ms5.heavy.some(m=>/Armada/.test(m[0])));
+ assert(ms5.throw.length>=4);
+ assert.strictEqual(new Set(ms5.combos.map(c=>c.seq)).size,ms5.combos.length,'unique seqs');
+ ms5.combos.forEach(c=>assert.strictEqual(g.checkComboString(l5,c.seq).seq,c.seq,'reachable '+c.seq));
+ // base family XP does not double-count
+ const self=g.validateCustomFighter({name:'Nova',style:'Muay Thai',learned:{muay:1400}});
+ assert.strictEqual(g.movesetFor(self).combos.length,28);
+ assert(g.styleProgressInfo(self,'muay').base);
+ const r=g.awardStyleXp({muay:90},'muay',60);
+ assert(r.leveledUp&&r.levelAfter===1&&r.progress.muay===150);
+});
+
 console.log(n+' tests passed');

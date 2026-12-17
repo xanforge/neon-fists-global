@@ -1,9 +1,22 @@
-// Neon Fists Global v4 — browser/UI/rendering (loaded after game.js logic)
+// Neon Fists Global v5.0 — browser/UI/rendering (loaded after game.js logic)
 const $=id=>document.getElementById(id);
-let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true};
+let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true,styleProgress:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('neonFistsSave')||'{}'));}catch(e){}
 function persist(){try{localStorage.setItem('neonFistsSave',JSON.stringify(save));}catch(e){}}
-function roster(){const r=FIGHTERS.slice();(save.custom||[]).forEach(c=>{const v=validateCustomFighter(c);if(v)r.push(v);});if(save.bossUnlocked||save.arcadeClears>0||save.wins>=10)r.push(BOSS);return r;}
+function progressFor(id){save.styleProgress=save.styleProgress||{};return save.styleProgress[id]||{xp:{},focus:null};}
+function withProgress(def){const pr=progressFor(def.id);const learned=Object.assign({},def.learned||{});for(const k in (pr.xp||{}))learned[k]=Math.max(learned[k]||0,pr.xp[k]);return Object.assign({},def,{learned,focusStyle:pr.focus||null});}
+function roster(){const r=FIGHTERS.map(withProgress);(save.custom||[]).forEach(c=>{const v=validateCustomFighter(c);if(v)r.push(withProgress(v));});if(save.bossUnlocked||save.arcadeClears>0||save.wins>=10)r.push(withProgress(BOSS));return r;}
+let lastXpNote='';
+function awardFocusXp(def,amount,reason){
+ if(!def||mode==='2p')return null;
+ const pr=progressFor(def.id);const focus=pr.focus;
+ if(!focus||focus===styleFamily(def))return null;
+ const res=awardStyleXp(pr.xp||{},focus,amount);
+ save.styleProgress[def.id]={xp:res.progress,focus};persist();
+ lastXpNote='+'+res.gained+' '+STYLE_MOVES[focus].label+' XP ('+reason+') — Lv '+res.levelAfter+(res.leveledUp?' 🎉 LEVEL UP! New moves/combos unlocked in Dojo':'');
+ if(res.leveledUp)setTimeout(()=>announce(STYLE_MOVES[focus].label.toUpperCase()+' LV '+res.levelAfter+'!',1600),600);
+ return res;
+}
 function curSkin(){return SKINS.find(x=>x.id===save.skin&&save.wins>=x.unlock)||SKINS[0];}
 const QUALITY=QUALITY_PRESETS;
 function qualityTier(){if(save.quality&&QUALITY[save.quality])return save.quality;return autoQualityTier(navigator.deviceMemory,navigator.hardwareConcurrency,Math.min(innerWidth,innerHeight));}
@@ -343,8 +356,8 @@ function menu(){
  document.body.classList.remove('cinematic');
  selArena=1;buildArena();
  p1=makeFighter(FIGHTERS[0],-2.2,1);p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();
- stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v4.0 &bull; Def Jam-style 3D Arena Fighter &bull; 30 Fighters + Boss + Custom</div>'+
- '<div class="menu"><button class="btn primary" id="mArcade"><span>🏆 Arcade Ladder</span></button><button class="btn" id="mStory"><span>🎬 Story Mode</span></button><button class="btn" id="mTourney"><span>🏟️ Tournament (8)</span></button><button class="btn" id="mSurvival"><span>🌊 Survival Endless</span></button><button class="btn" id="mRanked"><span>📈 Ranked (Async Ladder)</span></button><button class="btn" id="mVersus"><span>⚔️ Versus AI</span></button><button class="btn" id="mTrain"><span>🥋 Training + Trials</span></button><button class="btn" id="mCreator"><span>⭐ Custom Fighter Creator</span></button><button class="btn" id="mCodes"><span>🔑 Challenge / Replay Codes</span></button><button class="btn" id="m2p"><span>👥 Local 2P (keyboard)</span></button></div>'+
+ stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v5.0 &bull; Def Jam-style 3D Arena Fighter &bull; 28+ combos &bull; Custom Creator + Style Dojo &bull; 30 Fighters + Boss</div>'+
+ '<div class="menu"><button class="btn primary" id="mArcade"><span>🏆 Arcade Ladder</span></button><button class="btn" id="mStory"><span>🎬 Story Mode</span></button><button class="btn" id="mTourney"><span>🏟️ Tournament (8)</span></button><button class="btn" id="mSurvival"><span>🌊 Survival Endless</span></button><button class="btn" id="mRanked"><span>📈 Ranked (Async Ladder)</span></button><button class="btn" id="mVersus"><span>⚔️ Versus AI</span></button><button class="btn" id="mTrain"><span>🥋 Training + Trials</span></button><button class="btn" id="mCreator"><span>⭐ Custom Fighter Creator</span></button><button class="btn" id="mDojo"><span>🥋 Style Dojo — Learn Other Styles</span></button><button class="btn" id="mCodes"><span>🔑 Challenge / Replay Codes</span></button><button class="btn" id="m2p"><span>👥 Local 2P (keyboard)</span></button></div>'+
  '<div class="row"><label>Difficulty <select id="diffSel">'+Object.keys(DIFF).map(k=>'<option value="'+k+'"'+(save.difficulty===k?' selected':'')+'>'+DIFF[k].label+'</option>').join('')+'</select></label>'+
  '<label>Graphics <select id="qualitySel"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label>'+
  '<button class="btn small" id="mSettings"><span>⚙️ Settings</span></button><button class="btn small" id="mStats"><span>Stats &amp; Unlocks</span></button><button class="btn small" id="mSupport"><span>💛 Support the Dev</span></button></div>'+
@@ -356,7 +369,7 @@ function menu(){
  $('mTourney').onclick=()=>{mode='tournament';selectScreen();};
  $('mSurvival').onclick=()=>{mode='survival';selectScreen();};
  $('mRanked').onclick=()=>{mode='ranked';selectScreen();};
- $('mCreator').onclick=creatorScreen;
+ $('mCreator').onclick=creatorScreen;$('mDojo').onclick=()=>dojoScreen(selFighter);
  $('mCodes').onclick=codesScreen;
  $('mVersus').onclick=()=>{mode='versus';selectScreen();};
  $('mTrain').onclick=()=>{mode='training';selectScreen();};
@@ -409,21 +422,68 @@ function shareCard(){
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='neon-fists-card.png';a.click();});
 }
 
-function creatorScreen(){
+function creatorScreen(editIdx){
  phase='select';
- show('<div class="panel"><h2>⭐ Custom Fighter Creator</h2><p class="story">Build your own fighter, save them to the roster, share them with a code. Stats are clamped for balance.</p>'+
- '<div class="row"><label>Name <input id="cfName" maxlength="18" value="Nova"></label><label>City <input id="cfCity" maxlength="20" value="Warri"></label></div>'+
- '<div class="row"><label>Style <select id="cfStyle"><option>Street Boxing</option><option>Muay Thai</option><option>Karate</option><option>Capoeira</option><option>Wrestling</option><option>Kung Fu</option><option>Taekwondo</option><option>Custom Style</option></select></label>'+
- '<label>Special <input id="cfSpecial" maxlength="24" value="Nova Burst"></label><label>Type <select id="cfType"><option>dash</option><option>projectile</option><option>spin</option><option>slam</option></select></label></div>'+
- '<div class="row"><label>Colour <input type="color" id="cfColor" value="#ff2e88"></label><label>Build <select id="cfBuild"><option>slim</option><option selected>stocky</option><option>heavy</option><option>tall</option></select></label>'+
- '<label>Accessory <select id="cfAcc"><option>cap</option><option>mask</option><option>hood</option><option>headband</option><option>mohawk</option><option>ponytail</option><option>bun</option><option>beard</option><option>chain</option><option>armband</option></select></label></div>'+
- '<div class="row"><label>HP <input type="range" id="cfHp" min="80" max="135" value="105"></label><label>Speed <input type="range" id="cfSpeed" min="24" max="42" value="32"></label><label>Power <input type="range" id="cfPower" min="80" max="135" value="105"></label></div>'+
- '<div class="row"><button class="btn primary" id="cfSave">Save to Roster</button><button class="btn" id="cfShare">Copy Share Code</button><button class="btn small" id="backBtn">Back</button></div>'+
- '<p class="small-note" id="cfMsg">Custom fighters: '+((save.custom||[]).length)+' saved. Import codes in Challenge / Replay Codes.</p></div>');
- const build=()=>validateCustomFighter({name:$('cfName').value,city:$('cfCity').value,style:$('cfStyle').value,special:$('cfSpecial').value,specialType:$('cfType').value,color:$('cfColor').value,build:$('cfBuild').value,accessory:$('cfAcc').value,hp:+$('cfHp').value,speed:+$('cfSpeed').value/10,power:+$('cfPower').value/100});
- $('cfSave').onclick=()=>{const f=build();if(!f)return;save.custom=save.custom||[];save.custom=save.custom.filter(c=>validateCustomFighter(c).id!==f.id);save.custom.push(f);persist();$('cfMsg').textContent='✅ '+f.name+' saved to roster. Code: '+encodeCode('NFCF',f);sfx('combo');};
+ const customs=(save.custom||[]).map(c=>validateCustomFighter(c)).filter(Boolean);
+ const ed=(editIdx!=null&&customs[editIdx])?customs[editIdx]:null;
+ const styleOpts=CUSTOM_STYLES.map(st=>'<option'+(ed&&ed.style===st?' selected':'')+'>'+st+'</option>').join('');
+ const skinNames=['Porcelain','Sand','Honey','Bronze','Umber','Mahogany','Ebony'];
+ const skinOpts=SKIN_TONES.map((t,i)=>'<option value="'+t+'"'+(ed&&ed.skin===t?' selected':'')+'>'+skinNames[i]+'</option>').join('');
+ const accOpts=['cap','mask','hood','headband','mohawk','ponytail','bun','beard','chain','armband','gloves','belt','braid','beads'].map(a=>'<option'+(ed&&ed.accessory===a?' selected':'')+'>'+a+'</option>').join('');
+ const emojiOpts=['⭐','🔥','⚡','👑','🐉','🦁','💀','🌙','☀️','🎭'].map(e=>'<option'+(ed&&ed.emoji===e?' selected':'')+'>'+e+'</option>').join('');
+ show('<div class="panel"><h2>⭐ Custom Fighter Creator</h2><p class="story">'+(ed?'Editing <b>'+ed.name+'</b>. ':'Build your own fighter, choose any of 30 fighting styles, save them to the roster, then take them to the <b>Style Dojo</b> to learn other styles and unlock hybrid moves/combos. ')+'Live preview behind this panel. Stats clamped for balance.</p>'+
+ '<div class="row"><label>Name <input id="cfName" maxlength="18" value="'+(ed?ed.name:'Nova')+'"></label><label>City <input id="cfCity" maxlength="20" value="'+(ed?ed.city:'Warri')+'"></label><label>Emoji <select id="cfEmoji">'+emojiOpts+'</select></label></div>'+
+ '<div class="row"><label>Fighting Style <select id="cfStyle">'+styleOpts+'</select></label>'+
+ '<label>Special <input id="cfSpecial" maxlength="24" value="'+(ed?ed.special:'Nova Burst')+'"></label><label>Type <select id="cfType">'+['dash','projectile','spin','slam'].map(t=>'<option'+(ed&&ed.specialType===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'+
+ '<div class="row"><label>Hybrid style name (optional, once styles fuse at Lv2+) <input id="cfHybrid" maxlength="32" placeholder="auto-generated" value="'+(ed&&ed.hybridName?ed.hybridName:'')+'"></label></div>'+
+ '<p class="small-note" id="cfStyleInfo"></p>'+
+ '<div class="row"><label>Outfit <input type="color" id="cfColor" value="'+(ed?ed.color:'#ff2e88')+'"></label><label>Hair <input type="color" id="cfHair" value="'+(ed?ed.hair:'#ff2e88')+'"></label><label>Skin tone <select id="cfSkin">'+skinOpts+'</select></label><label>Build <select id="cfBuild">'+['slim','stocky','heavy','tall'].map(b=>'<option'+((ed?ed.build:'stocky')===b?' selected':'')+'>'+b+'</option>').join('')+'</select></label>'+
+ '<label>Accessory <select id="cfAcc">'+accOpts+'</select></label></div>'+
+ '<div class="row"><label>HP <input type="range" id="cfHp" min="80" max="135" value="'+(ed?ed.hp:105)+'"></label><label>Speed <input type="range" id="cfSpeed" min="24" max="42" value="'+(ed?Math.round(ed.speed*10):32)+'"></label><label>Power <input type="range" id="cfPower" min="80" max="135" value="'+(ed?Math.round(ed.power*100):105)+'"></label></div>'+
+ '<div class="row"><button class="btn primary" id="cfSave">'+(ed?'Save Changes':'Save to Roster')+'</button><button class="btn" id="cfShare">Copy Share Code</button><button class="btn" id="cfDojo">🥋 Style Dojo</button>'+(ed?'<button class="btn small" id="cfDelete">🗑 Delete</button>':'')+'<button class="btn small" id="backBtn">Back</button></div>'+
+ '<p class="small-note" id="cfMsg"></p>'+
+ (customs.length?'<p class="story"><b>Saved custom fighters ('+customs.length+'):</b><br>'+customs.map((c,i)=>{const pr=progressFor(c.id);const learned=Object.keys(STYLE_MOVES).filter(k=>styleLevel((withProgress(c).learned||{})[k]||0)>0&&k!==styleFamily(c)).map(k=>STYLE_MOVES[k].label.split(' ')[0]+' Lv'+styleLevel(withProgress(c).learned[k])).join(', ');return c.emoji+' <b>'+c.name+'</b> — '+c.style+(learned?' + '+learned:'')+(pr.focus?' (learning '+STYLE_MOVES[pr.focus].label+')':'')+' <button class="btn small" data-edit="'+i+'">Edit</button>';}).join('<br>')+'</p>':'<p class="small-note">No custom fighters yet. Import codes in Challenge / Replay Codes.</p>')+
+ '</div>');
+ const build=()=>validateCustomFighter({name:$('cfName').value,city:$('cfCity').value,style:$('cfStyle').value,special:$('cfSpecial').value,specialType:$('cfType').value,color:$('cfColor').value,hair:$('cfHair').value,skin:$('cfSkin').value,emoji:$('cfEmoji').value,build:$('cfBuild').value,accessory:$('cfAcc').value,hp:+$('cfHp').value,speed:+$('cfSpeed').value/10,power:+$('cfPower').value/100,learned:ed?ed.learned:{},hybridName:$('cfHybrid')?$('cfHybrid').value:''});
+ const refresh=()=>{const f=build();if(!f)return;const ms=movesetFor(withProgress(f));$('cfStyleInfo').innerHTML='<b>'+f.style+'</b> ('+ms.label+')'+(ms.hybrid?' 🧬 <b>FUSED STYLE: '+ms.hybrid.name+'</b> = '+ms.hybrid.labels.join(' + ')+' — +'+ms.fusionCombos+' fusion combos (5 inputs), signature fused moves in rotation.':'')+' — stance: <i>'+ms.stance+'</i><br>Moves: '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>'+ms.combos.length+' combos. Learn other styles in the Dojo to add hybrid moves + combos.';
+  p1=makeFighter(f,-2.2,1);if(!p2)p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();};
+ ['cfName','cfCity','cfStyle','cfHybrid','cfSpecial','cfType','cfColor','cfHair','cfSkin','cfBuild','cfAcc','cfEmoji','cfHp','cfSpeed','cfPower'].forEach(id=>{$(id).addEventListener('input',refresh);$(id).addEventListener('change',refresh);});
+ refresh();
+ $('cfSave').onclick=()=>{const f=build();if(!f){$('cfMsg').textContent='Give your fighter a name.';return;}save.custom=save.custom||[];
+  if(ed)save.custom=save.custom.filter(c=>validateCustomFighter(c).id!==ed.id);
+  save.custom=save.custom.filter(c=>validateCustomFighter(c).id!==f.id);save.custom.push(f);persist();
+  $('cfMsg').textContent='✅ '+f.name+' ('+f.style+') saved to roster. Pick a style to learn in the Dojo! Code: '+encodeCode('NFCF',f);sfx('combo');};
  $('cfShare').onclick=async()=>{const code=encodeCode('NFCF',build());try{await navigator.clipboard.writeText(code);$('cfMsg').textContent='📋 Copied: '+code;}catch(e){$('cfMsg').textContent=code;}};
+ $('cfDojo').onclick=()=>{const f=build();const R=roster();const idx=R.findIndex(x=>x.id===(f&&f.id));dojoScreen(idx>=0?idx:selFighter);};
+ const del=$('cfDelete');if(del)del.onclick=()=>{save.custom=(save.custom||[]).filter(c=>validateCustomFighter(c).id!==ed.id);persist();creatorScreen();};
+ document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>creatorScreen(+el.dataset.edit));
  $('backBtn').onclick=menu;
+}
+function dojoScreen(fighterIdx){
+ phase='select';const R=roster();
+ if(fighterIdx==null||!R[fighterIdx])fighterIdx=selFighter;
+ const f=R[fighterIdx],pr=progressFor(f.id);
+ const cards=Object.keys(STYLE_MOVES).map(k=>{
+  const info=styleProgressInfo(f,k);
+  const pct=info.nextXp?Math.round(clamp((info.xp-(STYLE_LEVEL_XP[info.level]||0))/Math.max(1,info.nextXp-(STYLE_LEVEL_XP[info.level]||0))*100,0,100)):100;
+  return '<div class="preview" style="--pc:'+f.color+'"><h3>'+info.label+'</h3><div class="sub">'+(info.base?'⭐ BASE STYLE — mastered':pr.focus===k?'🎯 LEARNING NOW':'Lv '+info.level+' / 5')+'</div>'+
+   statBar('XP '+info.xp+(info.nextXp?' / '+info.nextXp:''),pct,100)+
+   '<p>Unlocked: <b>'+info.movesUnlocked+'</b> moves &bull; <b>'+info.combosUnlocked+'</b> combos'+(info.base?'':'<br><small>Lv1: 2 light + 2 hybrid combos &bull; Lv2: +heavy, 4 combos &bull; Lv3: +throw/air, 6 &bull; Lv4: all light/heavy, 9 &bull; Lv5: ALL + 12 combos</small>')+'</p>'+
+   (info.base?'':'<button class="btn small" data-focus="'+k+'"><span>'+(pr.focus===k?'🎯 Focus set':'Learn this style')+'</span></button>')+'</div>';
+ }).join('');
+ show('<div class="panel"><h2>🥋 Style Dojo</h2><p class="story">Choose a fighter and a style to learn. Earn XP fighting with them: <b>win +60, loss +25, KO +20, combo landed +5, new trial +10</b>. Levels unlock that style\'s real moves into your rotation plus hybrid combos (throw-opener strings) in every mode.</p>'+
+ '<div class="row"><label>Fighter <select id="dojoFighter">'+R.map((x,i)=>'<option value="'+i+'"'+(i===fighterIdx?' selected':'')+'>'+x.emoji+' '+x.name+' — '+x.style+(x.custom?' (custom)':'')+'</option>').join('')+'</select></label>'+
+ '<button class="btn primary" id="dojoTrain">Train in Training Mode</button><button class="btn" id="dojoCreator">⭐ Creator</button><button class="btn small" id="backBtn">Back</button></div>'+
+ (lastXpNote?'<p class="small-note">Last XP: '+lastXpNote+'</p>':'')+
+ (()=>{const ms=movesetFor(f);return ms.hybrid?'<p class="story">🧬 <b>FUSED STYLE: '+ms.hybrid.name+'</b> — '+ms.hybrid.labels.join(' + ')+' combined into something unique: signature fused moves + '+ms.fusionCombos+' five-input fusion combos. Rename it in the Creator.</p>':'<p class="small-note">🧬 Learn another style to <b>Level 2</b> and it fuses with your base into a unique hybrid style — its own name, signature moves and 5-input fusion combos.</p>';})()+
+ '<p class="story"><b>'+f.name+'</b> — base <b>'+f.style+'</b> &bull; total combos available: <b>'+movesetFor(f).combos.length+'</b>'+(pr.focus?' &bull; learning <b>'+STYLE_MOVES[pr.focus].label+'</b>':' &bull; <b>no focus set — pick a style below</b>')+'</p>'+
+ '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">'+cards+'</div></div>');
+ $('dojoFighter').onchange=e=>dojoScreen(+e.target.value);
+ document.querySelectorAll('[data-focus]').forEach(el=>el.onclick=()=>{save.styleProgress=save.styleProgress||{};const cur=progressFor(f.id);save.styleProgress[f.id]={xp:cur.xp||{},focus:el.dataset.focus};persist();sfx('combo');dojoScreen(fighterIdx);});
+ $('dojoTrain').onclick=()=>{selFighter=fighterIdx;mode='training';stageSelectScreen();};
+ $('dojoCreator').onclick=()=>creatorScreen();
+ $('backBtn').onclick=menu;
+ p1=makeFighter(f,-2.2,1);if(!p2)p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();
 }
 function codesScreen(){
  phase='select';
@@ -471,7 +531,7 @@ function fighterCard(f,i,selected){
 function fighterPreview(f){
  return '<div class="preview" style="--pc:'+f.color+'" data-initial="'+f.name[0]+'"><div class="face">'+f.emoji+'</div><h3>'+f.name+'</h3><div class="sub">'+f.city+' &bull; '+f.style+'</div>'+
  statBar('Power',f.power,1.35)+statBar('Speed',f.speed,4.2)+statBar('Health',f.hp,135)+
- (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+'<br><b>Combos (4):</b><br>'+ms.combos.map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'</p><p>'+f.bio+'</p></div>';})();
+ (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+(ms.hybrid?'<br>🧬 <b>Fused style: '+ms.hybrid.name+'</b> ('+ms.hybrid.labels.join(' + ')+') &bull; +'+ms.fusionCombos+' fusion combos':'')+(ms.learnedCombos?'<br>🥋 Learned hybrid combos: <b>+'+ms.learnedCombos+'</b>':'')+(f.focusStyle?'<br>🎯 Learning: <b>'+STYLE_MOVES[f.focusStyle].label+'</b> (XP from fights)':'')+'<br><b>Combos ('+ms.combos.length+'):</b> L=Light H=Heavy T=Throw<br>'+ms.combos.slice(0,6).map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'<br><small>+ '+(ms.combos.length-6)+' more — full list in Training (pause)</small>'+'</p><p>'+f.bio+'</p></div>';})();
 }
 function selectScreen(){
  phase='select';
@@ -545,7 +605,7 @@ function storyCard(){
  show('<div class="panel"><div class="tag">'+(mode==='story'?'Story':'Arcade')+' — Fight '+(arcadeStep+1)+' of '+ladder.length+' &bull; '+arena().name+'</div>'+
  '<div class="vs-layout"><div class="vs-card" style="--pc:'+me.color+'"><div class="face">'+me.emoji+'</div><h3>'+me.name+'</h3><p>'+me.city+' &bull; '+me.style+'</p></div>'+
  '<div class="vs-badge">VS</div>'+
- '<div class="vs-card right" style="--pc:'+opp.color+'"><div class="face">'+opp.emoji+'</div><h3>'+opp.name+'</h3><p>'+opp.city+' &bull; '+opp.style+'</p><p>Special: <b>'+opp.special+'</b> &bull; Combos: '+opp.combos.map(c=>c.seq).join(' / ')+'</p></div></div>'+
+ '<div class="vs-card right" style="--pc:'+opp.color+'"><div class="face">'+opp.emoji+'</div><h3>'+opp.name+'</h3><p>'+opp.city+' &bull; '+opp.style+'</p><p>Special: <b>'+opp.special+'</b> &bull; Combos: '+movesetFor(opp).combos.length+' strings'+'</p></div></div>'+
  '<p class="story">'+storyText+'</p><div class="menu"><button class="btn primary" id="goBtn"><span>⚔️ FIGHT</span></button></div></div>');
  $('goBtn').onclick=()=>{selP2=ladder[arcadeStep];startMatch();};
 }
@@ -592,6 +652,7 @@ function inputFor(who){
 const prevInput={1:{},2:{}};
 function pressed(who,inp,key){const now=!!inp[key],was=!!prevInput[who][key];prevInput[who][key]=now;return now&&!was;}
 function startAttack(f,foe,type){
+ const inputType=type;
  if(f.y>0.15&&(type==='light'||type==='heavy'))type='air';
  const atk=ATTACKS[type];
  if(type==='special'){
@@ -612,7 +673,7 @@ function startAttack(f,foe,type){
  }
  f.moveIdx=(f.moveIdx||0)+1;f.attack={type,t:0,atk,move:moveFor(f.def,type==='ex'?'heavy':type,f.moveIdx)};f.hitDone=false;f.state='attack';if(type==='heavy'||type==='throw')announce(f.attack.move.name.toUpperCase(),520);
  if(type!=='special'){
-   f.inputSeq=(f.inputSeq+(type==='light'?'L':'H')).slice(-5);f.seqT=1400;
+   f.inputSeq=(f.inputSeq+(inputType==='light'?'L':inputType==='throw'?'T':'H')).slice(-5);f.seqT=1400;
    const c=checkComboString(f.def,f.inputSeq);
    if(c){f.pendingCombo=c;f.inputSeq='';}
  }
@@ -676,7 +737,7 @@ function resolveAttack(att,def){
      burst(def.x,1.45+def.y,new THREE.Color(att.def.color).getHex(),res.blocked?6:20);if(!res.blocked&&(a.type==='heavy'||a.type==='special'||a.type==='throw'||a.type==='ex'))shockwave(def.x,1.45+def.y,new THREE.Color(att.def.color).getHex(),a.type==='special');if(!res.blocked){hitStop=Math.max(hitStop,a.type==='heavy'||a.type==='special'||a.type==='throw'?95:45);impactFlash=90;noiseBurst(0.12,a.type==='light'?0.08:0.16,800);if(res.juggle)announce('JUGGLE!',550);if(res.thrown)announce('THROW!',650);if(envSlam&&!transitioned){transitioned=true;setTimeout(()=>announce('STAGE TRANSITION → '+transitionName(arena()).toUpperCase(),1100),800);selArena=(selArena+1)%ARENAS.length;buildArena();setModels();}}
      shake=Math.max(shake,res.blocked?0.04:a.type==='heavy'||a.type==='special'?0.16:0.07);
      sfx(res.blocked?'block':a.type);
-     if(att.pendingCombo&&!res.blocked){announce(att.pendingCombo.name.toUpperCase()+'!',750);sfx('combo');if(att===p1){save.trialsDone[p1.def.id+':'+att.pendingCombo.seq]=true;persist();}}
+     if(att.pendingCombo&&!res.blocked){announce(att.pendingCombo.name.toUpperCase()+'!',750);sfx('combo');if(att===p1){const isNewTrial=!save.trialsDone[p1.def.id+':'+att.pendingCombo.seq];save.trialsDone[p1.def.id+':'+att.pendingCombo.seq]=true;persist();p1.comboXpCount=(p1.comboXpCount||0)+1;if(p1.comboXpCount<=6)awardFocusXp(p1.def,5,'combo landed');if(isNewTrial)awardFocusXp(p1.def,10,'new combo trial');}}
      att.pendingCombo=null;
      crowdEnergy=clamp(crowdEnergy+(res.blocked?2:4+att.combo*1.5),0,100);
      if(att.combo>save.bestCombo&&att===p1){save.bestCombo=att.combo;persist();}
@@ -786,6 +847,7 @@ function endMatch(){
  if(replayRec&&replayRec.events.length){save.lastReplay={fighter:replayRec.fighter,opp:replayRec.opp,arena:replayRec.arena,events:replayRec.events.slice(0,400),dur:Math.round(simTime-replayRec.t0)};persist();}
  if(challengeTarget){const beat=p1.wins>p2.wins&&save.bestCombo>=(challengeTarget.target||0);setTimeout(()=>announce(beat?'CHALLENGE CLEARED!':'CHALLENGE FAILED',1400),400);challengeTarget=null;}
  const playerWon=p1.wins>p2.wins;
+ if(mode!=='training')awardFocusXp(p1.def,(playerWon?60:25)+(playerWon&&p2.hp<=0?20:0),playerWon?(p2.hp<=0?'win + KO':'win'):'match played');
  if(mode!=='training'&&mode!=='2p'){
    if(playerWon){save.wins++;if(p2.hp<=0)save.kos++;if(!save.beaten.includes(p2.def.id))save.beaten.push(p2.def.id);if(save.wins>=5)save.unlockedGold=true;}
    else save.losses++;
@@ -827,7 +889,7 @@ function endMatch(){
    }
  }else{
    const title=mode==='2p'?(playerWon?'Player 1 Wins':'Player 2 Wins'):playerWon?'VICTORY':'DEFEAT';
-   show('<div class="panel"><div class="result-banner">'+title+'</div><p class="story">'+p1.def.name+' ('+p1.def.style+') '+p1.wins+' — '+p2.wins+' '+p2.def.name+' ('+p2.def.style+')'+(save.unlockedGold&&save.wins===5?'<br>✨ Gold skin unlocked!':'')+'</p><div class="menu"><button class="btn primary" id="againBtn">Rematch</button><button class="btn" id="changeBtn">Change Fighter</button><button class="btn" id="shareBtn">📸 Share score card</button><button class="btn" id="menuBtn">Main Menu</button></div></div>');
+   show('<div class="panel"><div class="result-banner">'+title+'</div><p class="story">'+p1.def.name+' ('+p1.def.style+') '+p1.wins+' — '+p2.wins+' '+p2.def.name+' ('+p2.def.style+')'+(lastXpNote?'<br>🥋 '+lastXpNote:'')+(save.unlockedGold&&save.wins===5?'<br>✨ Gold skin unlocked!':'')+'</p><div class="menu"><button class="btn primary" id="againBtn">Rematch</button><button class="btn" id="changeBtn">Change Fighter</button><button class="btn" id="shareBtn">📸 Share score card</button><button class="btn" id="menuBtn">Main Menu</button></div></div>');
  }
  const ab=$('againBtn');if(ab)ab.onclick=()=>{if(mode==='arcade'){arcadeStep=0;ladder=FIGHTERS.map((f,i)=>i).filter(i=>i!==selFighter).sort(()=>Math.random()-0.5).slice(0,6);storyCard();}else startMatch();};
  const cb=$('changeBtn');if(cb)cb.onclick=selectScreen;
@@ -836,7 +898,7 @@ function endMatch(){
 }
 function pauseScreen(){
  paused=true;
- show('<div class="panel"><h2>Paused</h2>'+(mode==='training'?'<h3>Frame Data</h3><table class="moves"><tr><th>Move</th><th>Start</th><th>Active</th><th>Recover</th><th>Dmg</th><th>On Block</th></tr>'+frameData().map(r=>'<tr><td>'+r.move+'</td><td>'+r.startup+'f</td><td>'+r.active+'f</td><td>'+r.recovery+'f</td><td>'+r.damage+'</td><td>'+r.onBlock+'</td></tr>').join('')+'</table><h3>Combo Trials — '+p1.def.name+'</h3><p class="story">'+comboTrials(p1.def).map(t=>(save.trialsDone[p1.def.id+':'+t.seq]?'✅ ':'🎯 ')+t.goal).join('<br>')+'<br>Throw: <kbd>T</kbd> (unblockable, close) &bull; Air attack: Light/Heavy mid-jump, juggle airborne rivals &bull; Wake-up: on knockdown press Light=roll, Heavy=reversal, Block=guard.</p>':'')+(mode==='training'?'<table class="moves"><tr><th>Move</th><th>Input</th></tr><tr><td>Move / Jump / Block</td><td><kbd>A</kbd><kbd>D</kbd> / <kbd>W</kbd> / <kbd>S</kbd></td></tr><tr><td>Light / Heavy</td><td><kbd>F</kbd> / <kbd>G</kbd></td></tr><tr><td>'+p1.def.special+' (50 energy)</td><td><kbd>H</kbd></td></tr>'+p1.def.combos.map(c=>'<tr><td>'+c.name+'</td><td>'+c.seq.split('').join(' → ')+'</td></tr>').join('')+'</table>':'')+
+ show('<div class="panel"><h2>Paused</h2>'+(mode==='training'?'<h3>Frame Data</h3><table class="moves"><tr><th>Move</th><th>Start</th><th>Active</th><th>Recover</th><th>Dmg</th><th>On Block</th></tr>'+frameData().map(r=>'<tr><td>'+r.move+'</td><td>'+r.startup+'f</td><td>'+r.active+'f</td><td>'+r.recovery+'f</td><td>'+r.damage+'</td><td>'+r.onBlock+'</td></tr>').join('')+'</table><h3>Combo Trials ('+comboTrials(p1.def).length+') — '+p1.def.name+'</h3><p class="story">L=Light (F) &bull; H=Heavy (G) &bull; T=Throw (T, close). Land the full string for bonus damage (fusion combos are 5 inputs).</p><p class="story">'+comboTrials(p1.def).map(t=>(save.trialsDone[p1.def.id+':'+t.seq]?'✅ ':'🎯 ')+t.goal).join('<br>')+'<br>Throw: <kbd>T</kbd> (unblockable, close) &bull; Air attack: Light/Heavy mid-jump, juggle airborne rivals &bull; Wake-up: on knockdown press Light=roll, Heavy=reversal, Block=guard.</p>':'')+(mode==='training'?'<table class="moves"><tr><th>Move</th><th>Input</th></tr><tr><td>Move / Jump / Block</td><td><kbd>A</kbd><kbd>D</kbd> / <kbd>W</kbd> / <kbd>S</kbd></td></tr><tr><td>Light / Heavy</td><td><kbd>F</kbd> / <kbd>G</kbd></td></tr><tr><td>'+p1.def.special+' (50 energy)</td><td><kbd>H</kbd></td></tr>'+'</table>':'')+
  '<div class="row"><label>Graphics <select id="pauseQuality"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label></div>'+
  '<div class="menu"><button class="btn primary" id="resumeBtn"><span>Resume</span></button><button class="btn" id="quitBtn"><span>Quit to Menu</span></button></div></div>');
  $('pauseQuality').onchange=e=>{save.quality=e.target.value;persist();applyQuality();buildArena();setModels();};
