@@ -206,4 +206,31 @@ t('4D dimension shift: cost, time scale, AI sidesteps/approaches in depth',()=>{
  assert(steps>5,'AI sidestep evades '+steps);
 });
 
+// --- v6.1.0 character depth ---
+t('character depth: every fighter+boss backstory/personality/rival/voice/entrance/stats',()=>{
+ const all=g.FIGHTERS.concat([g.BOSS]);
+ assert.strictEqual(Object.keys(g.CHARACTER_LORE).length,31);
+ const epithets=new Set(),intros=new Set();
+ for(const f of all){const pr=g.characterProfile(f);
+  for(const k of ['epithet','traits','backstory','motivation','weakness','rivalry','entrance','entranceStyle'])assert(pr[k]&&String(pr[k]).length>3,f.id+' '+k);
+  assert(pr.backstory.length>80,f.id+' backstory depth');
+  for(const k of ['intro','taunt','win','lose','special','rival'])assert(pr.voice[k],f.id+' voice '+k);
+  epithets.add(pr.epithet);intros.add(pr.voice.intro);
+  const d=g.detailedStats(f);
+  for(const k of ['power','speed','health','technique','defense','stamina','reach','aggression','heart'])assert(d[k]>=35&&d[k]<=99,f.id+' stat '+k+' '+d[k]);
+ }
+ assert.strictEqual(epithets.size,31,'unique epithets');assert.strictEqual(intros.size,31,'unique intros');
+ // rivalries mutual for roster, boss targets Zara
+ for(const f of g.FIGHTERS){const r=g.rivalFor(f);assert.strictEqual(g.rivalFor(r).id,f.id,f.id+' mutual rival');assert(g.isRivalry(f,r));}
+ assert.strictEqual(g.characterProfile(g.BOSS).rival,'zara');
+ // rival-specific intro line + story uses lore
+ const z=g.FIGHTERS[0],k=g.FIGHTERS[1];
+ assert.strictEqual(g.voiceLine(z,'intro',k),g.characterProfile(z).voice.rival);
+ assert(g.storyCards(z).join(' ').includes('Delta Spark'));
+ assert(g.storyCards(z).join(' ').includes('free gym'));
+ // custom fallback profile complete
+ const c=g.validateCustomFighter({name:'Nova',style:'Karate'});const cp=g.characterProfile(c);
+ assert(cp.backstory&&cp.voice.win&&cp.entrance&&g.detailedStats(c).heart>0);
+});
+
 console.log(n+' tests passed');

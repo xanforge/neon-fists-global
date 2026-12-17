@@ -1,3 +1,12 @@
+## 6.1.0 — Character Depth
+- Every one of the 30 fighters + boss Obsidian now has authored detail: epithet, age/height/record, personality traits, backstory, motivation, weakness
+- 15 mutual rivalries with written feud history (Warri vs Lagos, savate purist vs flamenco, judo vs glima, dambe vs Zulu stick...); story mode cards use the lore; VS screen flags RIVALRY MATCH
+- Detailed 0-100 stats in character select: Power/Speed/Health/Technique/Defense/Stamina/Reach/Aggression/Heart
+- Voice lines per fighter (intro/taunt/win/lose/special/rival-specific), spoken via speech synthesis with per-fighter pitch/rate; special-move and win lines announced in fight
+- Signature entrances described on VS/story cards and animated in the round intro (bounce/spin/leap/salute/crouch/stomp/glide/stride by fighter)
+- Custom fighters get a complete fallback profile
+- Honest limit: voice is device speech synthesis, not recorded voice acting
+
 ## 6.0.0 — True 3D + 4D Dimension Shift
 - Free 3D movement: fighters roam the full circular arena (x+z), Q/E or touch IN/OUT sidestep into/out of depth with lean + afterimage trails; attacks, throws, projectiles, props, pickups, body-push, hazards and environment slams all resolve in 3D distance/facing, so sidestepping genuinely evades linear attacks
 - Orbiting camera: auto-tracks perpendicular to the fight axis (no flips), drag to orbit, wheel zoom, C resets; menu/select slow orbit, finisher orbit, combo zoom kept

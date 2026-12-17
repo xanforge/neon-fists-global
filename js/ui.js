@@ -1,4 +1,4 @@
-// Neon Fists Global v6.0.0 — true 3D arena + 4D dimension shift — browser/UI/rendering (loaded after game.js logic)
+// Neon Fists Global v6.1.0 — character depth: backstory/personality/rivalries/voice/entrances + true 3D + 4D — browser/UI/rendering (loaded after game.js logic)
 const $=id=>document.getElementById(id);
 let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true,styleProgress:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('neonFistsSave')||'{}'));}catch(e){}
@@ -29,6 +29,7 @@ let audioCtx=null;
 function beep(freq,dur,type,vol,slide){if(!save.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'square';o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol||0.07,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch(e){}}
 function noiseBurst(dur,vol,freq){if(!save.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const len=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const src=audioCtx.createBufferSource();src.buffer=buf;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||900;const g=audioCtx.createGain();g.gain.value=vol||0.12;src.connect(f).connect(g).connect(audioCtx.destination);src.start();}catch(e){}}
 function announcerSay(txt){if(!save.announcer||!save.sound)return;try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;u.pitch=0.7;u.volume=0.7;speechSynthesis.speak(u);}}catch(e){}}
+function fighterSay(def,kind,opp){if(!save.announcer||!save.sound)return;try{if(window.speechSynthesis){const pr=characterProfile(def);const u=new SpeechSynthesisUtterance(voiceLine(def,kind,opp));u.rate=pr.rate||1;u.pitch=pr.pitch||1;u.volume=0.85;speechSynthesis.speak(u);}}catch(e){}}
 let musicTimer=null,musicStep=0;
 function stageMusic(){stopMusic();if(!save.music||!save.sound)return;const scales={warri:[110,130.8,164.8,196],lagos:[98,146.8,174.6,220],tokyo:[130.8,155.6,196,261.6],nyc:[87.3,130.8,164.8,196],rio:[146.8,174.6,220,293.7],bangkok:[110,164.8,220,246.9],paris:[123.5,164.8,196,246.9],seoul:[130.8,196,261.6,329.6],mumbai:[98,146.8,220,293.7],cairo:[110,138.6,164.8,220]};const notes=scales[arena().id]||scales.lagos;musicTimer=setInterval(()=>{if(paused||phase==='menu')return;const n=notes[musicStep%notes.length];beep(n,0.22,'triangle',0.035);if(musicStep%2===0)noiseBurst(0.05,0.02,3000);if(musicStep%4===0)beep(n/2,0.3,'sine',0.05);musicStep++;},240);}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
@@ -596,8 +597,8 @@ function fighterCard(f,i,selected){
 }
 function fighterPreview(f){
  return '<div class="preview" style="--pc:'+f.color+'" data-initial="'+f.name[0]+'"><div class="face">'+f.emoji+'</div><h3>'+f.name+'</h3><div class="sub">'+f.city+' &bull; '+f.style+'</div>'+
- statBar('Power',f.power,1.35)+statBar('Speed',f.speed,4.2)+statBar('Health',f.hp,135)+
- (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+(ms.hybrid?'<br>🧬 <b>Fused style: '+ms.hybrid.name+'</b> ('+ms.hybrid.labels.join(' + ')+') &bull; +'+ms.fusionCombos+' fusion combos':'')+(ms.learnedCombos?'<br>🥋 Learned hybrid combos: <b>+'+ms.learnedCombos+'</b>':'')+(f.focusStyle?'<br>🎯 Learning: <b>'+STYLE_MOVES[f.focusStyle].label+'</b> (XP from fights)':'')+'<br><b>Combos ('+ms.combos.length+'):</b> L=Light H=Heavy T=Throw<br>'+ms.combos.slice(0,6).map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'<br><small>+ '+(ms.combos.length-6)+' more — full list in Training (pause)</small>'+'</p><p>'+f.bio+'</p></div>';})();
+ (()=>{const d=detailedStats(f);return statBar('Power '+d.power,d.power,100)+statBar('Speed '+d.speed,d.speed,100)+statBar('Health '+d.health,d.health,100)+statBar('Technique '+d.technique,d.technique,100)+statBar('Defense '+d.defense,d.defense,100)+statBar('Stamina '+d.stamina,d.stamina,100)+statBar('Reach '+d.reach,d.reach,100)+statBar('Aggression '+d.aggression,d.aggression,100)+statBar('Heart '+d.heart,d.heart,100);})()+
+ (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+(ms.hybrid?'<br>🧬 <b>Fused style: '+ms.hybrid.name+'</b> ('+ms.hybrid.labels.join(' + ')+') &bull; +'+ms.fusionCombos+' fusion combos':'')+(ms.learnedCombos?'<br>🥋 Learned hybrid combos: <b>+'+ms.learnedCombos+'</b>':'')+(f.focusStyle?'<br>🎯 Learning: <b>'+STYLE_MOVES[f.focusStyle].label+'</b> (XP from fights)':'')+'<br><b>Combos ('+ms.combos.length+'):</b> L=Light H=Heavy T=Throw<br>'+ms.combos.slice(0,6).map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'<br><small>+ '+(ms.combos.length-6)+' more — full list in Training (pause)</small>'+'</p>'+(()=>{const pr=characterProfile(f);const rv=pr.rival?FIGHTERS.find(x=>x.id===pr.rival):null;return '<div class="lore"><p class="quote">\u201c'+voiceLine(f,'intro')+'\u201d</p><p><b>'+pr.epithet+'</b> &bull; Age '+pr.age+' &bull; '+pr.height+' &bull; Record '+pr.record+'<br><b>Personality:</b> '+pr.traits+'<br>'+pr.backstory+'<br><b>Motivation:</b> '+pr.motivation+'<br><b>Weakness:</b> '+pr.weakness+(rv?'<br><b>Rival:</b> '+rv.name+' ('+rv.city+', '+rv.style+') — '+pr.rivalry:'')+'<br><b>Entrance:</b> '+pr.entrance+'<br><b>Voice lines:</b> Taunt \u201c'+pr.voice.taunt+'\u201d &bull; Win \u201c'+pr.voice.win+'\u201d &bull; Special \u201c'+pr.voice.special+'\u201d</p></div>';})()+'</div>';})();
 }
 function selectScreen(){
  phase='select';
@@ -640,12 +641,14 @@ function vsScreen(next){
  buildArena();
  p1=makeFighter(a,-2.2,1,1.35);p1.gold=save.skin==='gold';p1.skinColor=curSkin().color;
  p2=makeFighter(b,2.2,-1,-1.35);setModels();
- show('<div class="panel"><div class="tag">'+arena().name+' &bull; Best of 3</div>'+
- '<div class="vs-layout"><div class="vs-card" style="--pc:'+a.color+'"><div class="face">'+a.emoji+'</div><h3>'+a.name+'</h3><p>'+a.city+' &bull; '+a.style+'</p><p>Special: <b>'+a.special+'</b></p></div>'+
+ const pa=characterProfile(a),pb=characterProfile(b),riv=isRivalry(a,b);
+ show('<div class="panel"><div class="tag">'+arena().name+' &bull; Best of 3'+(riv?' &bull; 🔥 RIVALRY MATCH':'')+'</div>'+
+ '<div class="vs-layout"><div class="vs-card" style="--pc:'+a.color+'"><div class="face">'+a.emoji+'</div><h3>'+a.name+'</h3><p><i>'+pa.epithet+'</i></p><p>'+a.city+' &bull; '+a.style+' &bull; '+pa.record+'</p><p>Special: <b>'+a.special+'</b></p><p class="quote">\u201c'+voiceLine(a,'intro',b)+'\u201d</p><p><small>Entrance: '+pa.entrance+'</small></p></div>'+
  '<div class="vs-badge">VS</div>'+
- '<div class="vs-card right" style="--pc:'+b.color+'"><div class="face">'+b.emoji+'</div><h3>'+b.name+'</h3><p>'+b.city+' &bull; '+b.style+'</p><p>Special: <b>'+b.special+'</b></p></div></div>'+
+ '<div class="vs-card right" style="--pc:'+b.color+'"><div class="face">'+b.emoji+'</div><h3>'+b.name+'</h3><p><i>'+pb.epithet+'</i></p><p>'+b.city+' &bull; '+b.style+' &bull; '+pb.record+'</p><p>Special: <b>'+b.special+'</b></p><p class="quote">\u201c'+voiceLine(b,'intro',a)+'\u201d</p><p><small>Entrance: '+pb.entrance+'</small></p></div></div>'+
+ (riv?'<p class="story">🔥 '+pa.rivalry+'</p>':'')+
  '<div class="menu"><button class="btn primary" id="vsGo"><span>⚔️ FIGHT</span></button></div></div>');
- announcerSay(a.name+' versus '+b.name);
+ announcerSay(a.name+' versus '+b.name);fighterSay(a,'intro',b);fighterSay(b,'intro',a);
  $('vsGo').onclick=()=>{sfx('select');next();};
 }
 function previewFighter(){
@@ -672,7 +675,7 @@ function storyCard(){
  '<div class="vs-layout"><div class="vs-card" style="--pc:'+me.color+'"><div class="face">'+me.emoji+'</div><h3>'+me.name+'</h3><p>'+me.city+' &bull; '+me.style+'</p></div>'+
  '<div class="vs-badge">VS</div>'+
  '<div class="vs-card right" style="--pc:'+opp.color+'"><div class="face">'+opp.emoji+'</div><h3>'+opp.name+'</h3><p>'+opp.city+' &bull; '+opp.style+'</p><p>Special: <b>'+opp.special+'</b> &bull; Combos: '+movesetFor(opp).combos.length+' strings'+'</p></div></div>'+
- '<p class="story">'+storyText+'</p><div class="menu"><button class="btn primary" id="goBtn"><span>⚔️ FIGHT</span></button></div></div>');
+ '<p class="story">'+storyText+'</p><p class="quote">'+opp.name+': \u201c'+voiceLine(opp,'intro',me)+'\u201d</p><p><small>Entrance: '+characterProfile(opp).entrance+(isRivalry(me,opp)?' &bull; 🔥 Rivalry match':'')+'</small></p><div class="menu"><button class="btn primary" id="goBtn"><span>⚔️ FIGHT</span></button></div></div>');
  $('goBtn').onclick=()=>{selP2=ladder[arcadeStep];startMatch();};
 }
 function startMatch(){
@@ -729,7 +732,7 @@ function startAttack(f,foe,type){
      f.attack={type:'ex',move:moveFor(f.def,'heavy',2),t:0,atk:{dmg:13,range:1.8,startup:110,active:180,recover:300,knock:0.14,stun:380,energy:0}};
      f.hitDone=false;f.state='attack';announce('EX!',450);sfx('special');return;
    }
-   f.energy-=50;
+   f.energy-=50;announce(f.def.special.toUpperCase()+'!',800);fighterSay(f.def,'special',foe.def);
    if(f.def.specialType==='projectile'){
      const m=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(0.2,18,14),new THREE.MeshBasicMaterial({color:0xffffff}));const halo=new THREE.Mesh(new THREE.SphereGeometry(0.38,18,14),new THREE.MeshBasicMaterial({color:new THREE.Color(f.def.color).getHex(),transparent:true,opacity:0.4,blending:THREE.AdditiveBlending,depthWrite:false}));const ringP=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.035,8,32),new THREE.MeshBasicMaterial({color:new THREE.Color(f.def.color).getHex(),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));m.add(core,halo,ringP);m.userData.ring=ringP;
      m.position.set(f.x+f.fx*0.7,1.45,f.z+f.fz*0.7);scene.add(m);projMeshes.push(m);
@@ -972,7 +975,8 @@ function endMatch(){
    }
  }else{
    const title=mode==='2p'?(playerWon?'Player 1 Wins':'Player 2 Wins'):playerWon?'VICTORY':'DEFEAT';
-   show('<div class="panel"><div class="result-banner">'+title+'</div><p class="story">'+p1.def.name+' ('+p1.def.style+') '+p1.wins+' — '+p2.wins+' '+p2.def.name+' ('+p2.def.style+')'+(lastXpNote?'<br>🥋 '+lastXpNote:'')+(save.unlockedGold&&save.wins===5?'<br>✨ Gold skin unlocked!':'')+'</p><div class="menu"><button class="btn primary" id="againBtn">Rematch</button><button class="btn" id="changeBtn">Change Fighter</button><button class="btn" id="shareBtn">📸 Share score card</button><button class="btn" id="menuBtn">Main Menu</button></div></div>');
+   fighterSay(playerWon?p1.def:p2.def,'win',playerWon?p2.def:p1.def);
+   show('<div class="panel"><div class="result-banner">'+title+'</div><p class="quote">'+(playerWon?p1.def.name:p2.def.name)+': \u201c'+voiceLine(playerWon?p1.def:p2.def,'win',playerWon?p2.def:p1.def)+'\u201d</p><p class="story">'+p1.def.name+' ('+p1.def.style+') '+p1.wins+' — '+p2.wins+' '+p2.def.name+' ('+p2.def.style+')'+(lastXpNote?'<br>🥋 '+lastXpNote:'')+(save.unlockedGold&&save.wins===5?'<br>✨ Gold skin unlocked!':'')+'</p><div class="menu"><button class="btn primary" id="againBtn">Rematch</button><button class="btn" id="changeBtn">Change Fighter</button><button class="btn" id="shareBtn">📸 Share score card</button><button class="btn" id="menuBtn">Main Menu</button></div></div>');
  }
  const ab=$('againBtn');if(ab)ab.onclick=()=>{if(mode==='arcade'){arcadeStep=0;ladder=FIGHTERS.map((f,i)=>i).filter(i=>i!==selFighter).sort(()=>Math.random()-0.5).slice(0,6);storyCard();}else startMatch();};
  const cb=$('changeBtn');if(cb)cb.onclick=selectScreen;
@@ -1071,6 +1075,16 @@ function animateModel(model,f,t){
  if(f.state==='hit'){P.torsoX=-0.46;P.headX=-0.44;P.aLx=0.55;P.aRx=0.55;P.aLz=0.8;P.aRz=-0.8;model.position.x+=-f.fx*0.05;model.position.z+=-f.fz*0.05;}
  if(phase==='roundEnd'&&f.wins>0&&f.hp>0){ // victory pose
    P.aLx=-2.9;P.aRx=-2.9;P.aLj=-0.15;P.aRj=-0.15;P.torsoX=-0.12;P.headX=-0.2;u.hips.position.y+=Math.abs(Math.sin(t*0.01))*0.09;
+ }
+ if(phase==='intro'){const es=characterProfile(f.def).entranceStyle,et=Math.sin(t*0.012+f.walkPhase);
+   if(es==='bounce'){u.hips.position.y+=Math.abs(et)*0.09;P.aLx=-1.1+et*0.5;P.aRx=-1.1-et*0.5;}
+   else if(es==='spin'){model.rotation.y+=et*0.9;P.aLx=-2.4;P.aRx=-0.4;P.lRx=-0.9;}
+   else if(es==='leap'){u.hips.position.y+=Math.abs(Math.sin(t*0.009))*0.22;P.aLx=-2.8;P.aRx=-2.8;P.lLx=-0.7;P.lRx=0.6;}
+   else if(es==='salute'){P.aLx=-0.3;P.aRx=-2.6;P.torsoX=-0.05;P.headX=-0.15;}
+   else if(es==='crouch'){u.hips.position.y-=0.18;P.torsoX=0.45;P.aLx=-1.5;P.aRx=-1.5;}
+   else if(es==='stomp'){u.hips.position.y+=Math.abs(et)*0.05;P.aLx=0.3;P.aRx=0.3;P.aLz=0.9;P.aRz=-0.9;P.torsoX=0.22;}
+   else if(es==='glide'){P.aLx=-0.5;P.aRx=-0.5;P.aLz=1.0;P.aRz=-1.0;P.torsoY=et*0.35;}
+   else{P.aLx=-0.6+et*0.3;P.aRx=-0.6-et*0.3;P.torsoX=0.12;}
  }
  if(f.attack){
    const a=f.attack,total=a.atk.startup+a.atk.active+a.atk.recover;

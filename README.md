@@ -4,6 +4,9 @@ Original 3D arena fighting game by Blxkhearted Xvn. No copied characters, moves,
 
 **Play:** https://neon-fists-global.vercel.app
 
+## v6.1.0 Character Depth
+All 30 fighters + Obsidian: backstory, personality, motivation, weakness, 15 mutual rivalries, detailed 9-stat profiles, spoken voice lines (intro/taunt/win/lose/special/rival) with per-fighter pitch/rate, and signature entrances animated in the intro. Story/VS/select screens surface the lore.
+
 ## v6.0.0 True 3D + 4D
 Free sidestep depth movement (Q/E, touch IN/OUT) around the full circular arena, orbiting drag camera, volumetric light beams, tiered arena depth with barrier/speakers/truss/jumbotron, baggier streetwear meshes, and 4D Dimension Shift (R, 25 energy) that slows the rival/world while you speed up inside a rotating tesseract. See CHANGELOG.
 
