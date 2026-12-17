@@ -137,7 +137,7 @@ t('style learning levels unlock moves + hybrid combos',()=>{
  assert(!ms1.heavy.some(m=>/Roundhouse/.test(m[0])),'heavy locked at lv1');
  const l5=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{muay:1400,capoeira:1400}});
  const ms5=g.movesetFor(l5);
- assert.strictEqual(ms5.combos.length,28+24);
+ assert(ms5.combos.length>=28+24,'learned combos '+ms5.combos.length);
  assert(ms5.heavy.some(m=>/Roundhouse/.test(m[0]))&&ms5.heavy.some(m=>/Armada/.test(m[0])));
  assert(ms5.throw.length>=4);
  assert.strictEqual(new Set(ms5.combos.map(c=>c.seq)).size,ms5.combos.length,'unique seqs');
@@ -148,6 +148,34 @@ t('style learning levels unlock moves + hybrid combos',()=>{
  assert(g.styleProgressInfo(self,'muay').base);
  const r=g.awardStyleXp({muay:90},'muay',60);
  assert(r.leveledUp&&r.levelAfter===1&&r.progress.muay===150);
+});
+
+// --- v5.1 hybrid fusion ---
+t('combined learnt styles fuse into unique hybrid style',()=>{
+ const solo=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{capoeira:100}});
+ assert.strictEqual(g.hybridStyleFor(solo),null,'Lv1 dabbling does not fuse');
+ assert.strictEqual(g.movesetFor(solo).label,'Boxing');
+ const fused=g.validateCustomFighter({name:'Nova',city:'Warri',style:'Street Boxing',learned:{capoeira:250}});
+ const h=g.hybridStyleFor(fused);
+ assert(h&&h.name==='Peek-a-Boo-Ginga Fusion',h&&h.name);
+ assert.deepStrictEqual(h.families,['boxing','capoeira']);
+ const ms=g.movesetFor(fused);
+ assert.strictEqual(ms.label,h.name);assert.strictEqual(ms.hybrid.name,h.name);
+ assert(ms.light.some(m=>m[0]==='Jab into Ginga Step Kick'),'signature fused light in pool');
+ assert(ms.heavy.some(m=>/into Armada/.test(m[0])),'signature fused heavy in pool');
+ const fc=ms.combos.filter(c=>c.fusion);
+ assert.strictEqual(fc.length,ms.fusionCombos);assert(fc.length>=4);
+ fc.forEach(c=>{assert(/^[LHT]{5}$/.test(c.seq),c.seq);
+  assert(c.name.startsWith(h.name),c.name);
+  assert.strictEqual(g.checkComboString(fused,c.seq).seq,c.seq,'fusion reachable '+c.seq);
+  // prefix must not trigger early
+  assert.strictEqual(g.checkComboString(fused,c.seq.slice(0,4)),null,'no early trigger '+c.seq);});
+ // three families = Trinity, deterministic + custom name override
+ const tri=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{muay:900,capoeira:250}});
+ assert.strictEqual(g.hybridStyleFor(tri).name,'Peek-a-Boo-Eight-Limb-Ginga Trinity');
+ const named=g.validateCustomFighter({name:'Nova',style:'Street Boxing',learned:{capoeira:250},hybridName:'Delta Ginga <script>'});
+ assert.strictEqual(g.hybridStyleFor(named).name,'Delta Ginga script');
+ assert.strictEqual(g.movesetFor(tri).combos.filter(c=>c.fusion).length,6);
 });
 
 console.log(n+' tests passed');

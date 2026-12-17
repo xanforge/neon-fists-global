@@ -53,3 +53,6 @@ Proportioned rigged fighters (tapered limbs, smaller heads, jacket/zipper/collar
 
 ## v5.0.0 Custom Creator + Style Dojo
 Create custom fighters in any of 30 styles with appearance options and live preview, then learn other styles in the Dojo: XP from fighting levels each style 1-5, unlocking its real moves and hybrid combos. Progress saved per fighter.
+
+## v5.1.0 Hybrid Style Fusion
+Combined learnt styles (Level 2+) fuse into a unique named hybrid style with blended stance, signature fused moves, and 5-input fusion combos alternating moves from each family. Custom hybrid name in the Creator.

@@ -117,7 +117,22 @@ function rankTier(points){const tiers=[[0,'Bronze'],[100,'Silver'],[250,'Gold'],
 function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36);}
 function encodeCode(prefix,obj){const json=JSON.stringify(obj);const b64=(typeof Buffer!=='undefined'?Buffer.from(json,'utf8').toString('base64'):btoa(unescape(encodeURIComponent(json)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return prefix+'-'+b64+'.'+checksum(json);}
 function decodeCode(code,prefix){try{const m=String(code).trim().match(new RegExp('^'+prefix+'-([A-Za-z0-9_-]+)\\.([a-z0-9]+)$'));if(!m)return null;let b64=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';const json=typeof Buffer!=='undefined'?Buffer.from(b64,'base64').toString('utf8'):decodeURIComponent(escape(atob(b64)));if(checksum(json)!==m[2])return null;return JSON.parse(json);}catch(e){return null;}}
-function validateCustomFighter(o){if(!o||typeof o!=='object')return null;const name=String(o.name||'').slice(0,18).trim();if(!name)return null;const styles=['Street Boxing','Muay Thai','Karate','Capoeira','Wrestling','Kung Fu','Taekwondo','Custom Style'];return{id:'custom-'+checksum(name+o.city+o.style),name,city:String(o.city||'Custom City').slice(0,20),style:styles.includes(o.style)?o.style:'Custom Style',title:'Custom Fighter',color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ff2e88',emoji:'⭐',special:String(o.special||'Custom Special').slice(0,24),specialType:['projectile','dash','spin','slam'].includes(o.specialType)?o.specialType:'dash',accessory:['cap','mask','hood','headband','mohawk','ponytail','bun','beard','chain','armband'].includes(o.accessory)?o.accessory:'cap',build:['slim','stocky','heavy','tall'].includes(o.build)?o.build:'stocky',skin:'#c98a5a',hair:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ff2e88',hp:clamp(+o.hp||105,80,135),speed:clamp(+o.speed||3.2,2.4,4.2),power:clamp(+o.power||1.05,0.8,1.35),combos:[{seq:'LLH',name:name+' Chain'},{seq:'HLH',name:name+' Finisher'}],bio:'Custom fighter created by a player.',custom:true};}
+const CUSTOM_STYLES=['Street Boxing','Heavyweight Boxing','Bare-Knuckle Boxing','Dambe Boxing','Afrobeat Brawler','Muay Thai','Karate','Capoeira','Lua Martial Art','Wrestling','Judo','Sambo','Glima Wrestling','Pehlwani Wrestling','Pankration','Lucha Libre','Aikido','Kung Fu','Kalaripayattu','Krav Maga','Taekwondo','Savate','Savate Kickboxing','Zulu Stick Fighting','Tahtib Stick Art','Jogo do Pau','Silambam','Mau Rakau','Maasai Spear Dance','Kukeri Brawler','Custom Style'];
+const SKIN_TONES=['#f0d0b0','#e8c39a','#c98a5a','#a06a42','#8a5a34','#7a4a2b','#5d3a1e'];
+function sanitizeLearned(o){const out={};if(o&&typeof o==='object'){for(const k of Object.keys(STYLE_MOVES)){const xp=clamp(Math.round(+o[k]||0),0,5000);if(xp>0)out[k]=xp;}}return out;}
+function validateCustomFighter(o){if(!o||typeof o!=='object')return null;const name=String(o.name||'').slice(0,18).trim();if(!name)return null;
+ const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null;
+ return{id:'custom-'+checksum(name+o.city+o.style),name,city:String(o.city||'Custom City').slice(0,20),
+ style:CUSTOM_STYLES.includes(o.style)?o.style:'Custom Style',title:'Custom Fighter',
+ color:hex(o.color)||'#ff2e88',emoji:['⭐','🔥','⚡','👑','🐉','🦁','💀','🌙','☀️','🎭'].includes(o.emoji)?o.emoji:'⭐',
+ special:String(o.special||'Custom Special').slice(0,24),
+ specialType:['projectile','dash','spin','slam'].includes(o.specialType)?o.specialType:'dash',
+ accessory:['cap','mask','hood','headband','mohawk','ponytail','bun','beard','chain','armband','gloves','belt','braid','beads'].includes(o.accessory)?o.accessory:'cap',
+ build:['slim','stocky','heavy','tall'].includes(o.build)?o.build:'stocky',
+ skin:SKIN_TONES.includes(o.skin)?o.skin:'#c98a5a',hair:hex(o.hair)||hex(o.color)||'#ff2e88',
+ hp:clamp(+o.hp||105,80,135),speed:clamp(+o.speed||3.2,2.4,4.2),power:clamp(+o.power||1.05,0.8,1.35),
+ combos:[{seq:'LLH',name:name+' Chain'},{seq:'HLH',name:name+' Finisher'}],
+ learned:sanitizeLearned(o.learned),hybridName:String(o.hybridName||'').replace(/[^A-Za-z0-9 '\-]/g,'').slice(0,32).trim(),bio:'Custom fighter created by a player. Base style: '+(CUSTOM_STYLES.includes(o.style)?o.style:'Custom Style')+'.',custom:true};}
 const ARENA_TRANSITIONS={warri:'Warri Market Street',lagos:'Lagos Under-Bridge',tokyo:'Tokyo Subway Platform',nyc:'NYC Subway Car',rio:'Rio Street Carnival',bangkok:'Bangkok Night Market'};
 function transitionName(arena){return arena.transition||ARENA_TRANSITIONS[arena.id]||(arena.name+' — Lower Level');}
 
@@ -163,6 +178,122 @@ function comboMovesBreakdown(fam,seq,seed){
  }
  return out.join(' → ');
 }
+
+/* ---- v5 style learning: learn other families, unlock moves + hybrid combos ---- */
+const STYLE_LEVEL_XP=[0,100,250,500,900,1400]; // index = level 0..5
+const LEARNED_COMBOS_BY_LEVEL=[0,2,4,6,9,12];
+function styleLevel(xp){let lvl=0;for(let i=1;i<STYLE_LEVEL_XP.length;i++)if((xp||0)>=STYLE_LEVEL_XP[i])lvl=i;return lvl;}
+function styleProgressInfo(def,family){
+ const base=styleFamily(def)===family;
+ const xp=base?STYLE_LEVEL_XP[5]:((def.learned||{})[family]||0);
+ const lvl=base?5:styleLevel(xp);
+ const next=lvl<5?STYLE_LEVEL_XP[lvl+1]:null;
+ return{family,label:STYLE_MOVES[family].label,base,xp,level:lvl,nextXp:next,
+  combosUnlocked:base?28:LEARNED_COMBOS_BY_LEVEL[lvl],
+  movesUnlocked:base?'all':(lvl===0?'none':lvl===1?'2 light':lvl===2?'3 light + 2 heavy':lvl===3?'4 light + 3 heavy + throw/air':lvl===4?'all light/heavy + throw/air':'ALL moves')};
+}
+function learnedUnlocks(def){
+ // returns merged extra moves + hybrid combos from every learned family
+ const extra={light:[],heavy:[],throw:[],air:[]},combos=[];
+ const baseFam=styleFamily(def);
+ for(const famKey of Object.keys(STYLE_MOVES)){
+  if(famKey===baseFam)continue;
+  const lvl=styleLevel((def.learned||{})[famKey]||0);
+  if(lvl<1)continue;
+  const fam=STYLE_MOVES[famKey];
+  const nL=[0,2,3,4,5,5][lvl],nH=[0,0,2,3,5,5][lvl];
+  fam.light.slice(0,nL).forEach(m=>extra.light.push(m));
+  fam.heavy.slice(0,nH).forEach(m=>extra.heavy.push(m));
+  if(lvl>=3){extra.throw.push(fam.throw[0]);extra.air.push(fam.air[0]);}
+  if(lvl>=5){extra.throw.push(fam.throw[1]);}
+  // hybrid combos on input strings the base 28 do not use (throw-openers etc.)
+  const pool=[];
+  for(const a of 'LHT')for(const b of 'LHT')for(const c of 'LHT')for(const d of 'LHT'){
+   const seq=a+b+c+d;
+   if(!COMBO_SEQS.includes(seq)&&seq.includes('T'))pool.push(seq);
+  }
+  const seed=String(def.id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),0)+famKey.length*7;
+  for(let i=0;i<LEARNED_COMBOS_BY_LEVEL[lvl];i++){
+   const seq=pool[(seed+i*5)%pool.length];
+   if(combos.some(c=>c.seq===seq))continue;
+   combos.push({seq,name:STYLE_MOVES[famKey].label.split(' ')[0]+' Hybrid '+(i+1),moves:comboMovesBreakdown(fam,seq,seed+i),learned:famKey});
+  }
+ }
+ return{extra,combos};
+}
+function awardStyleXp(progress,family,amount){
+ // progress: {family:xp} plain object (mutated copy returned with level-up info)
+ const before=(progress||{})[family]||0;
+ const after=clamp(before+amount,0,5000);
+ const out=Object.assign({},progress);out[family]=after;
+ return{progress:out,xp:after,gained:after-before,levelBefore:styleLevel(before),levelAfter:styleLevel(after),leveledUp:styleLevel(after)>styleLevel(before)};
+}
+/* ---- v5.1 hybrid fusion: combined learnt styles become a unique style ----
+   When a fighter has truly learnt another family (level >= 2) on top of
+   their base style, the combination fuses into its own named style:
+   deterministic unique name (or the player's hybridName), a blended
+   stance, signature fused moves in the pools, and 5-input fusion combos
+   whose move breakdown alternates between the fused families. Fusion
+   combo strings start with a 4-input prefix that is NOT an existing
+   combo, so they stay reachable (nothing triggers early and clears the
+   input sequence before the 5th input lands). */
+const FUSION_WORDS={boxing:'Peek-a-Boo',muay:'Eight-Limb',karate:'Kamae',grapple:'Tatami',capoeira:'Ginga',kick:'Tornado',kungfu:'Dragon',krav:'Retzev',weapon:'Abanico',brawler:'Concrete'};
+const FUSION_SUFFIX={2:'Fusion',3:'Trinity',4:'Circuit'};
+function fusedFamilies(def){
+ const base=styleFamily(def);
+ const learnt=Object.keys(STYLE_MOVES)
+  .filter(k=>k!==base&&styleLevel((def.learned||{})[k]||0)>=2)
+  .sort((a,b)=>styleLevel((def.learned||{})[b]||0)-styleLevel((def.learned||{})[a]||0));
+ return [base].concat(learnt);
+}
+function hybridStyleFor(def){
+ const families=fusedFamilies(def);
+ if(families.length<2)return null;
+ const words=families.map(k=>FUSION_WORDS[k]);
+ const autoName=words.join('-')+' '+(FUSION_SUFFIX[Math.min(families.length,4)]||'Circuit');
+ const name=(def.hybridName&&String(def.hybridName).trim())||autoName;
+ const stance=families.map(k=>STYLE_MOVES[k].stance).join(', flowing into ');
+ // signature fused moves: first family's opener flowing into the second's finisher
+ const a=STYLE_MOVES[families[0]],b=STYLE_MOVES[families[1]];
+ const signature={
+  light:[[a.light[0][0]+' into '+b.light[0][0],b.light[0][1]]],
+  heavy:[[a.heavy[0][0]+' into '+b.heavy[0][0],b.heavy[0][1]]],
+  throw:[[a.throw[0][0]+' into '+b.throw[0][0],b.throw[0][1]]],
+  air:[[a.air[0][0]+' into '+b.air[0][0],b.air[0][1]]]};
+ return{name,autoName,families,labels:families.map(k=>STYLE_MOVES[k].label),stance,signature,
+  levels:families.map(k=>k===families[0]?5:styleLevel((def.learned||{})[k]||0))};
+}
+function fusionComboBreakdown(families,seq,seed){
+ const idx={L:0,H:0,T:0};const out=[];
+ seq.split('').forEach((ch,i)=>{
+  const fam=STYLE_MOVES[families[i%families.length]];
+  const pool=ch==='L'?fam.light:ch==='H'?fam.heavy:fam.throw;
+  out.push(pool[(seed+idx[ch])%pool.length][0]);idx[ch]++;
+ });
+ return out.join(' → ');
+}
+function fusionCombosFor(def,hybrid,takenSeqs){
+ if(!hybrid)return[];
+ const seed=String(def.id||def.name||'').split('').reduce((x,c)=>x+c.charCodeAt(0),0);
+ // candidate 5-input strings: first 4 inputs must not be an existing combo
+ const pool=[];
+ for(const a of 'LHT')for(const b of 'LHT')for(const c of 'LHT')for(const d of 'LHT')for(const e of 'LHT'){
+  const seq=a+b+c+d+e;
+  if(takenSeqs.has(seq.slice(0,4)))continue;
+  if(!seq.includes('T'))continue;
+  pool.push(seq);
+ }
+ const count=Math.min(6,2+hybrid.families.length*2);
+ const epithets=hybrid.families.flatMap(k=>COMBO_EPITHETS[k]||[]);
+ const combos=[];
+ for(let i=0;i<count;i++){
+  const seq=pool[(seed*3+i*17)%pool.length];
+  if(combos.some(c=>c.seq===seq))continue;
+  combos.push({seq,name:hybrid.name+' '+epithets[(seed+i)%epithets.length]+' '+COMBO_SUFFIXES[(seed+i)%COMBO_SUFFIXES.length],
+   moves:fusionComboBreakdown(hybrid.families,seq,seed+i),fusion:true,families:hybrid.families.slice()});
+ }
+ return combos;
+}
 function movesetFor(def){const famKey=styleFamily(def),fam=STYLE_MOVES[famKey];
  const seed=String(def.id||def.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);
  const combos=[],usedSeq=new Set(),usedName=new Set();
@@ -184,8 +315,24 @@ function movesetFor(def){const famKey=styleFamily(def),fam=STYLE_MOVES[famKey];
   const name=(def.city?def.city+' ':'')+epithets[i%epithets.length]+' '+COMBO_SUFFIXES[Math.floor(i/epithets.length)%COMBO_SUFFIXES.length]+(seq.endsWith('T')?' Finish':'');
   add(seq,name);
  }
- return{family:famKey,label:fam.label,stance:fam.stance,light:fam.light,heavy:fam.heavy,throw:fam.throw,air:fam.air,combos};}
+ const lu=learnedUnlocks(def);
+ const seenSeq=new Set(combos.map(c=>c.seq));
+ lu.combos.forEach(c=>{if(!seenSeq.has(c.seq)){combos.push(c);seenSeq.add(c.seq);}});
+ const merge=(base,extra)=>{const names=new Set(base.map(m=>m[0]));return base.concat(extra.filter(m=>!names.has(m[0])));};
+ const hybrid=hybridStyleFor(def);
+ let light=merge(fam.light,lu.extra.light),heavy=merge(fam.heavy,lu.extra.heavy),
+     thr=merge(fam.throw,lu.extra.throw),air=merge(fam.air,lu.extra.air);
+ let fusionCombos=[];
+ if(hybrid){
+  light=merge(light,hybrid.signature.light);heavy=merge(heavy,hybrid.signature.heavy);
+  thr=merge(thr,hybrid.signature.throw);air=merge(air,hybrid.signature.air);
+  fusionCombos=fusionCombosFor(def,hybrid,new Set(combos.map(c=>c.seq)));
+  fusionCombos.forEach(c=>combos.push(c));
+ }
+ return{family:famKey,label:hybrid?hybrid.name:fam.label,baseLabel:fam.label,
+  stance:hybrid?hybrid.stance:fam.stance,light,heavy,throw:thr,air,combos,
+  learnedCombos:lu.combos.length,hybrid,fusionCombos:fusionCombos.length};}
 function moveFor(def,type,idx){const ms=movesetFor(def);const list=ms[type]||ms.light;const m=list[Math.abs(idx||0)%list.length];return{name:m[0],anim:m[1],type};}
 
-if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,STYLE_MOVES,COMBO_SEQS,styleFamily,movesetFor,moveFor,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost};}
+if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,STYLE_MOVES,COMBO_SEQS,styleFamily,movesetFor,moveFor,CUSTOM_STYLES,SKIN_TONES,STYLE_LEVEL_XP,LEARNED_COMBOS_BY_LEVEL,styleLevel,styleProgressInfo,learnedUnlocks,awardStyleXp,sanitizeLearned,FUSION_WORDS,fusedFamilies,hybridStyleFor,fusionCombosFor,fusionComboBreakdown,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost};}
 

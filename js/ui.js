@@ -1,4 +1,4 @@
-// Neon Fists Global v5.0 — browser/UI/rendering (loaded after game.js logic)
+// Neon Fists Global v5.1 — browser/UI/rendering (loaded after game.js logic)
 const $=id=>document.getElementById(id);
 let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true,styleProgress:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('neonFistsSave')||'{}'));}catch(e){}
@@ -356,7 +356,7 @@ function menu(){
  document.body.classList.remove('cinematic');
  selArena=1;buildArena();
  p1=makeFighter(FIGHTERS[0],-2.2,1);p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();
- stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v5.0 &bull; Def Jam-style 3D Arena Fighter &bull; 28+ combos &bull; Custom Creator + Style Dojo &bull; 30 Fighters + Boss</div>'+
+ stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v5.1 &bull; Hybrid Fusion &bull; Def Jam-style 3D Arena Fighter &bull; 28+ combos &bull; Custom Creator + Style Dojo &bull; 30 Fighters + Boss</div>'+
  '<div class="menu"><button class="btn primary" id="mArcade"><span>🏆 Arcade Ladder</span></button><button class="btn" id="mStory"><span>🎬 Story Mode</span></button><button class="btn" id="mTourney"><span>🏟️ Tournament (8)</span></button><button class="btn" id="mSurvival"><span>🌊 Survival Endless</span></button><button class="btn" id="mRanked"><span>📈 Ranked (Async Ladder)</span></button><button class="btn" id="mVersus"><span>⚔️ Versus AI</span></button><button class="btn" id="mTrain"><span>🥋 Training + Trials</span></button><button class="btn" id="mCreator"><span>⭐ Custom Fighter Creator</span></button><button class="btn" id="mDojo"><span>🥋 Style Dojo — Learn Other Styles</span></button><button class="btn" id="mCodes"><span>🔑 Challenge / Replay Codes</span></button><button class="btn" id="m2p"><span>👥 Local 2P (keyboard)</span></button></div>'+
  '<div class="row"><label>Difficulty <select id="diffSel">'+Object.keys(DIFF).map(k=>'<option value="'+k+'"'+(save.difficulty===k?' selected':'')+'>'+DIFF[k].label+'</option>').join('')+'</select></label>'+
  '<label>Graphics <select id="qualitySel"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label>'+

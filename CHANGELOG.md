@@ -1,3 +1,8 @@
+## 5.1.0
+- Hybrid style fusion: when a learnt style reaches Level 2+, it fuses with the base style into a unique named style (e.g. Peek-a-Boo-Ginga Fusion; three families = Trinity, four+ = Circuit), renameable in the Creator
+- Fused identity everywhere: blended stance, signature fused moves in the light/heavy/throw/air rotation (e.g. Jab into Ginga Step Kick), shown in character select, Creator and Dojo
+- 4-6 five-input fusion combos whose move breakdown alternates between the fused families; prefixes never trigger early, so every fusion string is reachable
+
 ## 5.0.0
 - Custom Fighter Creator expanded: choose any of 30 fighting styles (+Custom), skin tone, hair/outfit colours, emoji, 14 accessories, live 3D preview, edit/delete saved fighters, style move/combo preview
 - Style Dojo: pick any fighter (custom or roster) and a style to learn; XP from wins (+60), losses (+25), KOs (+20), combos landed (+5), new trials (+10)
