@@ -93,4 +93,15 @@ t('graphics quality presets + auto tier',()=>{
  assert.strictEqual(g.autoQualityTier(4,4,400),'medium');
  assert.strictEqual(g.autoQualityTier(2,2,360),'low');
 });
+// --- v4.0.0 real moves ---
+t('every fighter 4 combos + real named moves per style',()=>{
+ g.FIGHTERS.forEach(f=>{const ms=g.movesetFor(f);assert.strictEqual(ms.combos.length,4,f.name);assert(ms.light.length>=3&&ms.heavy.length>=3&&ms.throw.length>=1&&ms.stance);ms.combos.forEach(c=>assert(c.seq&&c.name));});
+ const muay=g.movesetFor(g.FIGHTERS.find(f=>f.style==='Muay Thai'));
+ assert(muay.heavy.some(m=>/Roundhouse|Knee/.test(m[0])));
+ const judo=g.movesetFor(g.FIGHTERS.find(f=>f.style==='Judo'));
+ assert(/Seoi|Throw/.test(judo.throw[0][0]));
+ const cap=g.movesetFor(g.FIGHTERS.find(f=>f.style==='Capoeira'));
+ assert(cap.heavy.some(m=>/Armada/.test(m[0])));
+ assert.strictEqual(g.moveFor(g.FIGHTERS[0],'light',0).anim,'jab');
+});
 console.log(n+' tests passed');

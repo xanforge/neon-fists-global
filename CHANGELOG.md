@@ -1,3 +1,7 @@
+## 4.0.0
+- Def Jam-style graphics overhaul: proportioned tapered-limb rig, clothing/face detail, style stances
+- Real fight moves per style family, distinct animation per move, 4 combos/fighter
+
 # Changelog
 
 ## v2.0.0 — 2026-12-17

@@ -1,4 +1,4 @@
-// Neon Fists Global v3 — browser/UI/rendering (loaded after game.js logic)
+// Neon Fists Global v4 — browser/UI/rendering (loaded after game.js logic)
 const $=id=>document.getElementById(id);
 let save={wins:0,losses:0,kos:0,bestCombo:0,arcadeClears:0,unlockedGold:false,difficulty:'normal',sound:true,beaten:[],custom:[],skin:'classic',rankPoints:0,survivalBest:0,tournamentWins:0,storyClears:0,trialsDone:{},bossUnlocked:false,lastReplay:null,announcer:true,music:true,quality:'auto',shake:true,flash:true};
 try{Object.assign(save,JSON.parse(localStorage.getItem('neonFistsSave')||'{}'));}catch(e){}
@@ -201,17 +201,17 @@ function spawnPickup(){
 }
 function limb(upperColor,lowerColor,len,rad,skin){
  const g=new THREE.Group();
- const upper=new THREE.Mesh(new THREE.CapsuleGeometry(rad,len*0.4,5,12),mat(upperColor,0.62));
- upper.position.y=-len*0.24;upper.castShadow=true;g.add(upper);
- const muscle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.18,14,12),mat(upperColor,0.6));
- muscle.position.y=-len*0.16;muscle.scale.set(1,1.35,1);muscle.castShadow=true;g.add(muscle);
+ const upper=new THREE.Mesh(new THREE.CylinderGeometry(rad*0.82,rad*1.02,len*0.5,14),mat(upperColor,0.62));
+ upper.position.y=-len*0.25;upper.castShadow=true;g.add(upper);
+ const delt=new THREE.Mesh(new THREE.SphereGeometry(rad*1.02,16,12),mat(upperColor,0.6));
+ delt.position.y=-len*0.05;delt.scale.set(1,1.25,1);delt.castShadow=true;g.add(delt);
  const joint=new THREE.Group();joint.position.y=-len*0.5;g.add(joint);
- const elbow=new THREE.Mesh(new THREE.SphereGeometry(rad*0.92,12,10),mat(skin||lowerColor,0.6));
+ const elbow=new THREE.Mesh(new THREE.SphereGeometry(rad*0.78,14,10),mat(skin||lowerColor,0.6));
  elbow.castShadow=true;joint.add(elbow);
- const lower=new THREE.Mesh(new THREE.CapsuleGeometry(rad*0.82,len*0.38,5,12),mat(lowerColor,0.62));
- lower.position.y=-len*0.23;lower.castShadow=true;joint.add(lower);
- const cuff=new THREE.Mesh(new THREE.TorusGeometry(rad*0.95,rad*0.28,8,18),mat(0x14142c,0.5,0.2));
- cuff.rotation.x=Math.PI/2;cuff.position.y=-len*0.42;joint.add(cuff);
+ const lower=new THREE.Mesh(new THREE.CylinderGeometry(rad*0.52,rad*0.78,len*0.5,14),mat(lowerColor,0.62));
+ lower.position.y=-len*0.25;lower.castShadow=true;joint.add(lower);
+ const calf=new THREE.Mesh(new THREE.SphereGeometry(rad*0.82,14,10),mat(lowerColor,0.6));
+ calf.position.set(0,-len*0.16,-rad*0.35);calf.scale.set(0.9,1.4,0.9);joint.add(calf);
  g.userData.joint=joint;return g;
 }
 function buildModel(def,gold){
@@ -231,22 +231,22 @@ function buildModel(def,gold){
  const cloth=new THREE.MeshStandardMaterial({map:clothTexture(mainCss,'#101024',def.name[0]),roughness:0.68,metalness:0.06});
  const hips=new THREE.Group();hips.position.y=1.04;g.add(hips);
  // shorts / pelvis with side stripes
- const pelvis=new THREE.Mesh(new THREE.CapsuleGeometry(0.27*bulk,0.2,6,16),mat(dark,0.7));
+ const pelvis=new THREE.Mesh(new THREE.CapsuleGeometry(0.225*bulk,0.18,6,16),mat(dark,0.7));
  pelvis.scale.set(1.15,0.82,0.85);pelvis.castShadow=true;hips.add(pelvis);
  [-1,1].forEach(side=>{const stripe=box(0.07,0.3,0.3,main,side*0.3*bulk,-0.05,0,main);hips.add(stripe);});
  const torso=new THREE.Group();torso.position.y=0.13;hips.add(torso);
  // tapered torso: abdomen + chest + pecs + open jacket panels
- const abdomen=new THREE.Mesh(new THREE.CapsuleGeometry(0.24*bulk,0.26,6,16),mat(skin,0.58));
- abdomen.position.y=0.24;abdomen.scale.set(1.05,1,0.78);abdomen.castShadow=true;torso.add(abdomen);
- const chest=new THREE.Mesh(new THREE.CapsuleGeometry(0.315*bulk,0.34,7,18),cloth);
- chest.position.y=0.55;chest.scale.set(1.18,1,0.82);chest.castShadow=true;torso.add(chest);
+ const abdomen=new THREE.Mesh(new THREE.CylinderGeometry(0.2*bulk,0.155*bulk,0.42,16),mat(skin,0.58));
+ abdomen.position.y=0.24;abdomen.scale.set(1.12,1,0.74);abdomen.castShadow=true;torso.add(abdomen);
+ const chest=new THREE.Mesh(new THREE.CylinderGeometry(0.265*bulk,0.19*bulk,0.52,18),cloth);
+ chest.position.y=0.56;chest.scale.set(1.28,1,0.76);chest.castShadow=true;torso.add(chest);
  [-1,1].forEach(side=>{
-   const pec=new THREE.Mesh(new THREE.SphereGeometry(0.16*bulk,16,12),mat(skin,0.55));
-   pec.position.set(side*0.15*bulk,0.58,0.2);pec.scale.set(1.15,0.85,0.55);torso.add(pec);
+   const pec=new THREE.Mesh(new THREE.SphereGeometry(0.125*bulk,16,12),mat(skin,0.55));
+   pec.position.set(side*0.13*bulk,0.6,0.17);pec.scale.set(1.2,0.8,0.5);torso.add(pec);
    const panel=box(0.2*bulk,0.62,0.07,darker,side*0.27*bulk,0.42,0.19);
    panel.rotation.z=side*-0.16;panel.rotation.y=side*0.35;torso.add(panel);
-   const shoulder=new THREE.Mesh(new THREE.SphereGeometry(0.17*bulk,16,12),mat(main,0.5,0.12,main));
-   shoulder.position.set(side*0.42*bulk,0.74,0);shoulder.castShadow=true;torso.add(shoulder);
+   const shoulder=new THREE.Mesh(new THREE.SphereGeometry(0.135*bulk,16,12),mat(main,0.5,0.12,main));
+   shoulder.position.set(side*0.37*bulk,0.76,0);shoulder.castShadow=true;torso.add(shoulder);
  });
  const emblem=new THREE.Mesh(new THREE.OctahedronGeometry(0.11),mat(0xffffff,0.25,0.2,main));
  emblem.position.set(0,0.52,0.3);torso.add(emblem);
@@ -256,24 +256,24 @@ function buildModel(def,gold){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.22,12),mat(skin,0.6));
  neck.position.y=0.9;torso.add(neck);
  const headG=new THREE.Group();headG.position.y=1.08;torso.add(headG);
- const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,24,20),mat(skin,0.52));
- head.scale.set(0.92,1.08,0.98);head.castShadow=true;headG.add(head);
- const jaw=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14),mat(skin,0.55));
- jaw.position.set(0,-0.13,0.05);jaw.scale.set(0.95,0.75,0.9);headG.add(jaw);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.195,28,22),mat(skin,0.5));
+ head.scale.set(0.9,1.12,0.96);head.castShadow=true;headG.add(head);
+ const jaw=new THREE.Mesh(new THREE.SphereGeometry(0.135,18,14),mat(skin,0.55));
+ jaw.position.set(0,-0.12,0.04);jaw.scale.set(0.95,0.75,0.9);headG.add(jaw);
  [-1,1].forEach(side=>{
    const ear=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),mat(skin,0.6));
-   ear.position.set(side*0.22,0,0);headG.add(ear);
+   ear.position.set(side*0.175,0,0);headG.add(ear);
    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.032,10,8),mat(0xffffff,0.25,0,main));
-   eye.position.set(side*0.085,0.035,0.215);headG.add(eye);
+   eye.position.set(side*0.07,0.03,0.172);headG.add(eye);
    const pupil=new THREE.Mesh(new THREE.SphereGeometry(0.016,8,8),mat(0x05050d,0.3));
-   pupil.position.set(side*0.085,0.035,0.242);headG.add(pupil);
-   const brow=box(0.1,0.025,0.03,0x140d08,side*0.09,0.105,0.225);
+   pupil.position.set(side*0.07,0.03,0.198);headG.add(pupil);
+   const brow=box(0.085,0.022,0.03,0x140d08,side*0.075,0.09,0.18);
    brow.rotation.z=side*-0.28;headG.add(brow);
  });
  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.11,10),mat(skin,0.55));
- nose.position.set(0,-0.035,0.24);nose.rotation.x=Math.PI/2.3;headG.add(nose);
- const mouth=box(0.11,0.028,0.03,0x5e2430,0,-0.145,0.205);headG.add(mouth);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(0.255,24,16,0,Math.PI*2,0,Math.PI*0.58),mat(hairC,0.82));
+ nose.position.set(0,-0.03,0.19);nose.rotation.x=Math.PI/2.3;headG.add(nose);
+ const mouth=box(0.09,0.024,0.03,0x5e2430,0,-0.125,0.165);headG.add(mouth);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(0.208,24,16,0,Math.PI*2,0,Math.PI*0.58),mat(hairC,0.82));
  hair.position.set(0,0.045,-0.015);hair.scale.set(0.96,1,1);headG.add(hair);
  const acc=def.accessory;
  if(acc==='cap'){const c=new THREE.Mesh(new THREE.SphereGeometry(0.26,20,12,0,Math.PI*2,0,Math.PI*0.5),mat(main,0.6));c.position.y=0.07;headG.add(c);const brim=box(0.4,0.045,0.32,main,0,0.1,0.34,main);brim.rotation.x=0.12;headG.add(brim);}
@@ -286,11 +286,11 @@ function buildModel(def,gold){
  else if(acc==='beard'){const bd=new THREE.Mesh(new THREE.CapsuleGeometry(0.16,0.2,5,14),mat(0x1a1208,0.9));bd.position.set(0,-0.2,0.13);bd.scale.set(1.05,1,0.7);headG.add(bd);}
  if(acc==='chain'||acc==='gloves'||acc==='armband'){const ch=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.035,10,28),mat(0xffd94d,0.22,0.85,0xffd94d));ch.position.y=0.72;ch.rotation.x=1.25;torso.add(ch);const pendant=new THREE.Mesh(new THREE.OctahedronGeometry(0.07),mat(0xffd94d,0.2,0.8,0xffd94d));pendant.position.set(0,0.55,0.3);torso.add(pendant);}
  // arms: sleeved upper, skin forearm, detailed gloves with cuff + thumb
- const armL=limb(main,skin,armLen,0.11*bulk,skin),armR=limb(main,skin,armLen,0.11*bulk,skin);
- armL.position.set(-0.43*bulk,0.72,0);armR.position.set(0.43*bulk,0.72,0);torso.add(armL,armR);
+ const armL=limb(main,skin,armLen,0.095*bulk,skin),armR=limb(main,skin,armLen,0.095*bulk,skin);
+ armL.position.set(-0.38*bulk,0.74,0);armR.position.set(0.38*bulk,0.74,0);torso.add(armL,armR);
  [armL,armR].forEach((a,idx)=>{
    const glove=new THREE.Group();glove.position.y=-0.44;
-   const fist=new THREE.Mesh(new THREE.SphereGeometry(0.155,18,14),mat(main,0.42,0.12,main));
+   const fist=new THREE.Mesh(new THREE.SphereGeometry(0.125,18,14),mat(main,0.42,0.12,main));
    fist.scale.set(1,1.12,1.08);fist.castShadow=true;glove.add(fist);
    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.145,0.13,16),mat(0xf2f4ff,0.55));
    cuff.position.y=0.14;glove.add(cuff);
@@ -300,7 +300,7 @@ function buildModel(def,gold){
  });
  if(acc==='armband'){const band=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.045,8,20),mat(0xffd94d,0.3,0.6,0xffd94d));band.rotation.x=Math.PI/2;band.position.y=-0.18;armR.add(band);}
  // legs: pants thigh, skin shin, knee pads, detailed shoes
- const legL=limb(dark,skin,legLen,0.14*bulk,skin),legR=limb(dark,skin,legLen,0.14*bulk,skin);
+ const legL=limb(dark,dark,legLen,0.125*bulk,skin),legR=limb(dark,dark,legLen,0.125*bulk,skin);
  legL.position.set(-0.19,0,0);legR.position.set(0.19,0,0);hips.add(legL,legR);
  [legL,legR].forEach(l=>{
    const pad=new THREE.Mesh(new THREE.SphereGeometry(0.13*bulk,14,10),mat(main,0.5,0.1,main));
@@ -311,6 +311,13 @@ function buildModel(def,gold){
    const toe=new THREE.Mesh(new THREE.SphereGeometry(0.09,14,10),mat(main,0.45,0,main));toe.position.set(0,0.03,0.2);toe.scale.set(0.95,0.7,1);shoe.add(toe);
    l.userData.joint.add(shoe);l.userData.shoe=shoe;
  });
+ // clothing detail: jacket zipper/collar, abs lines, chain, tattoo, watch, pants stripes
+ const zip=box(0.035,0.5,0.03,0xf2f4ff,0,0.55,0.205);torso.add(zip);
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.045,8,20),mat(darker,0.7));collar.rotation.x=Math.PI/2.3;collar.position.y=0.84;torso.add(collar);
+ [-0.07,0.07].forEach(x=>[0.16,0.28].forEach(y=>{const ab=box(0.09,0.02,0.02,new THREE.Color(def.skin).multiplyScalar(0.7).getHex(),x,y,0.145);torso.add(ab);}));
+ const tat=new THREE.Mesh(new THREE.TorusGeometry(0.085*bulk,0.02,6,18),mat(0x14142c,0.6));tat.rotation.x=Math.PI/2;tat.position.y=-0.22;armR.userData.joint.add(tat);
+ const watch=box(0.11,0.05,0.11,0xffd94d,0,-0.34,0,0xffd94d);armL.userData.joint.add(watch);
+ [legL,legR].forEach((l,i)=>{const st=box(0.035,0.42,0.035,main,(i?1:-1)*0.11,-0.24,0.06,main);l.add(st);const cuff2=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.095,0.09,14),mat(main,0.6,0,main));cuff2.position.y=-0.44;l.userData.joint.add(cuff2);});
  // aura ring + soft blob shadow catcher accent
  const aura=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.035,8,48),new THREE.MeshBasicMaterial({color:main,transparent:true,opacity:0.65,blending:THREE.AdditiveBlending,depthWrite:false}));
  aura.rotation.x=Math.PI/2;aura.position.y=0.04;g.add(aura);
@@ -336,7 +343,7 @@ function menu(){
  document.body.classList.remove('cinematic');
  selArena=1;buildArena();
  p1=makeFighter(FIGHTERS[0],-2.2,1);p2=makeFighter(FIGHTERS[4],2.2,-1);setModels();
- stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v3.0 &bull; 3D Arena Fighter &bull; 30 Fighters + Boss + Custom</div>'+
+ stopMusic();show('<div class="panel title-panel"><div class="logo">NEON FISTS<span class="global">GLOBAL</span></div><div class="tag">v4.0 &bull; Def Jam-style 3D Arena Fighter &bull; 30 Fighters + Boss + Custom</div>'+
  '<div class="menu"><button class="btn primary" id="mArcade"><span>🏆 Arcade Ladder</span></button><button class="btn" id="mStory"><span>🎬 Story Mode</span></button><button class="btn" id="mTourney"><span>🏟️ Tournament (8)</span></button><button class="btn" id="mSurvival"><span>🌊 Survival Endless</span></button><button class="btn" id="mRanked"><span>📈 Ranked (Async Ladder)</span></button><button class="btn" id="mVersus"><span>⚔️ Versus AI</span></button><button class="btn" id="mTrain"><span>🥋 Training + Trials</span></button><button class="btn" id="mCreator"><span>⭐ Custom Fighter Creator</span></button><button class="btn" id="mCodes"><span>🔑 Challenge / Replay Codes</span></button><button class="btn" id="m2p"><span>👥 Local 2P (keyboard)</span></button></div>'+
  '<div class="row"><label>Difficulty <select id="diffSel">'+Object.keys(DIFF).map(k=>'<option value="'+k+'"'+(save.difficulty===k?' selected':'')+'>'+DIFF[k].label+'</option>').join('')+'</select></label>'+
  '<label>Graphics <select id="qualitySel"><option value="auto"'+(save.quality==='auto'?' selected':'')+'>Auto ('+QUALITY[qualityTier()].label+')</option>'+Object.keys(QUALITY).map(k=>'<option value="'+k+'"'+(save.quality===k?' selected':'')+'>'+QUALITY[k].label+'</option>').join('')+'</select></label>'+
@@ -464,7 +471,7 @@ function fighterCard(f,i,selected){
 function fighterPreview(f){
  return '<div class="preview" style="--pc:'+f.color+'" data-initial="'+f.name[0]+'"><div class="face">'+f.emoji+'</div><h3>'+f.name+'</h3><div class="sub">'+f.city+' &bull; '+f.style+'</div>'+
  statBar('Power',f.power,1.35)+statBar('Speed',f.speed,4.2)+statBar('Health',f.hp,135)+
- '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br>Combos: '+f.combos.map(c=>'<b>'+c.seq+'</b> '+c.name).join('<br>')+'</p><p>'+f.bio+'</p></div>';
+ (()=>{const ms=movesetFor(f);return '<p>AI personality: <b>'+PERSONALITIES[personalityFor(f)].label+'</b> &bull; Stance: <i>'+ms.stance+'</i><br>Special: <b>'+f.special+'</b> ('+f.specialType+')<br><b>Real moves:</b> '+ms.light.map(m=>m[0]).join(', ')+' / '+ms.heavy.map(m=>m[0]).join(', ')+'<br>Throw: '+ms.throw[0][0]+'<br><b>Combos (4):</b><br>'+ms.combos.map(c=>'<b>'+c.seq+'</b> '+c.name+(c.moves?'<br><small>'+c.moves+'</small>':'')).join('<br>')+'</p><p>'+f.bio+'</p></div>';})();
 }
 function selectScreen(){
  phase='select';
@@ -592,7 +599,7 @@ function startAttack(f,foe,type){
    if(!tier)return;
    if(tier==='ex'){ // EX dash strike: 25 energy, enhanced, armour through light hits
      f.energy-=25;f.vx=f.facing*0.3;f.exArmour=420;
-     f.attack={type:'ex',t:0,atk:{dmg:13,range:1.8,startup:110,active:180,recover:300,knock:0.14,stun:380,energy:0}};
+     f.attack={type:'ex',move:moveFor(f.def,'heavy',2),t:0,atk:{dmg:13,range:1.8,startup:110,active:180,recover:300,knock:0.14,stun:380,energy:0}};
      f.hitDone=false;f.state='attack';announce('EX!',450);sfx('special');return;
    }
    f.energy-=50;
@@ -603,7 +610,7 @@ function startAttack(f,foe,type){
    }else if(f.def.specialType==='dash'||f.def.specialType==='spin'){f.vx=f.facing*0.22;}
    else if(f.def.specialType==='slam'){f.vy=0.16;f.y=Math.max(f.y,0.01);}
  }
- f.attack={type,t:0,atk};f.hitDone=false;f.state='attack';
+ f.moveIdx=(f.moveIdx||0)+1;f.attack={type,t:0,atk,move:moveFor(f.def,type==='ex'?'heavy':type,f.moveIdx)};f.hitDone=false;f.state='attack';if(type==='heavy'||type==='throw')announce(f.attack.move.name.toUpperCase(),520);
  if(type!=='special'){
    f.inputSeq=(f.inputSeq+(type==='light'?'L':'H')).slice(-5);f.seqT=1400;
    const c=checkComboString(f.def,f.inputSeq);
@@ -851,6 +858,44 @@ document.querySelectorAll('#touch button').forEach(b=>{
 });
 
 function poseLerp(u,key,obj,prop,target,k){const id=key+prop;if(u.pose[id]===undefined)u.pose[id]=target;u.pose[id]+=(target-u.pose[id])*k;obj[prop]=u.pose[id];}
+
+function applyMovePose(P,anim,ext,wind,pr){
+ const e=ext,w=wind;
+ switch(anim){
+  case 'jab':P.aRx=-0.72+w*0.25-e*1.35;P.aRj=-1.08+e*1.0;P.torsoY=-e*0.55;P.torsoX=0.06+e*0.18;P.headX=e*0.1;break;
+  case 'cross':P.aLx=-0.88+w*0.45-e*1.45;P.aLj=-0.95+e*0.9;P.torsoY=e*0.85;P.hipsZ=e*0.1;P.torsoX=0.06+e*0.24;break;
+  case 'hook':P.aRx=-1.15;P.aRz=-0.42-e*0.9;P.aRj=-1.5+e*0.35;P.torsoY=-e*0.95;P.hipsZ=e*0.12;break;
+  case 'uppercut':P.aLx=-0.5+w*0.5-e*1.9;P.aLj=-1.7+e*1.1;P.torsoX=0.3-e*0.35;P.torsoY=e*0.7;break;
+  case 'overhand':P.aLx=-2.6*e-0.6;P.aLj=-0.5;P.torsoX=e*0.5;P.torsoY=e*0.8;P.headX=e*0.2;break;
+  case 'bodyjab':P.aRx=-0.9-e*0.8;P.aRj=-0.6+e*0.4;P.torsoX=0.06+e*0.45;P.torsoY=-e*0.5;break;
+  case 'elbow':P.aRx=-1.5;P.aRz=-1.2*e;P.aRj=-2.0;P.torsoY=-e*1.0;break;
+  case 'spinelbow':P.torsoY=e*2.6;P.aRx=-1.5;P.aRj=-2.0;P.aLx=-1.2;break;
+  case 'palm':P.aRx=-0.72-e*1.3;P.aRj=-0.15;P.torsoY=-e*0.6;P.aLx=-0.4;break;
+  case 'chop':P.aRx=-2.7*e;P.aRz=-0.6*e;P.torsoX=e*0.35;break;
+  case 'backfist':P.aRx=-1.4;P.aRz=1.1*e;P.torsoY=-e*1.1;break;
+  case 'hammer':P.aLx=-2.9*e;P.aRx=-2.9*e;P.torsoX=e*0.55;P.headX=e*0.25;break;
+  case 'claw':P.aRx=-0.7-e*1.2;P.aRz=-0.8*e;P.aLx=-0.9-e*0.9;P.torsoY=-e*0.7;break;
+  case 'teep':P.lRx=-e*1.35;P.lRj=0.38-e*0.3;P.torsoX=-e*0.22;P.aLx=-0.85-e*0.5;break;
+  case 'frontkick':P.lRx=w*0.35-e*1.7;P.lRj=0.9-e*0.85;P.torsoX=-e*0.18;P.aRx=-0.72+e*0.6;break;
+  case 'roundhouse':P.lRx=-e*1.55;P.lRz=-e*0.85;P.lRj=0.25;P.torsoY=-e*1.0;P.torsoX=-e*0.28;P.aLx=-0.85-e*1.0;P.hipsZ=-e*0.14;break;
+  case 'sidekick':P.lRx=-e*1.5;P.lRz=-e*0.5;P.torsoY=e*0.9;P.torsoX=-e*0.35;break;
+  case 'backkick':P.torsoY=e*1.6;P.lRx=e*1.45;P.torsoX=e*0.4;break;
+  case 'axekick':P.lRx=-e*2.5;P.lRj=0.1;P.torsoX=-e*0.4;P.aLx=-2.2*e;break;
+  case 'spinkick':P.torsoY=e*2.8;P.lRx=-e*1.7;P.lRz=-e*0.7;P.aLx=-2.4*e;P.aRx=-0.4;break;
+  case 'capkick':P.torsoX=e*0.55;P.aLx=-2.4*e;P.lRx=-e*1.8;P.lRz=-e*0.6;P.headX=e*0.3;break;
+  case 'sweep':P.torsoX=e*0.5;P.lRx=-e*0.9;P.lRz=-e*1.1;P.aLx=-1.8*e;break;
+  case 'knee':P.aLx=-1.6*e;P.aRx=-1.6*e;P.lRx=-e*1.45;P.lRj=1.5;P.torsoX=e*0.3;break;
+  case 'clinch':P.aLx=-1.45*e-0.3;P.aRx=-1.45*e-0.3;P.aLj=-0.35;P.aRj=-0.35;P.torsoX=e*0.38;P.headX=e*0.2;break;
+  case 'shoot':P.torsoX=e*0.75;P.aLx=-1.3*e;P.aRx=-1.3*e;P.lLx=0.7*e;P.lLj=0.9;break;
+  case 'hipthrow':P.torsoY=e*1.5;P.torsoX=e*0.45;P.aLx=-1.6;P.aRx=-1.2;P.lLx=0.5*e;break;
+  case 'suplex':P.torsoX=-e*0.75;P.aLx=-2.7*e;P.aRx=-2.7*e;P.headX=-e*0.4;P.lLj=0.8;break;
+  case 'lock':P.aLx=-1.8*e;P.aRx=-1.4*e;P.torsoY=e*1.2;P.lRx=-e*1.1;P.lRj=1.2;break;
+  case 'shoulder':P.torsoX=e*0.55;P.torsoY=e*0.7;P.aLx=0.4;P.aRx=0.4;P.headX=e*0.3;break;
+  case 'stick':P.aRx=-2.5*e;P.aRz=-0.7*e;P.torsoY=-e*0.8;P.aLx=-0.6;break;
+  case 'stickspin':P.torsoY=e*2.7;P.aRx=-1.8;P.aRz=-1.0;break;
+  default:P.aRx=-0.72-e*1.3;P.aRj=-1.08+e;P.torsoY=-e*0.6;
+ }
+}
 function animateModel(model,f,t){
  if(!model)return;
  const u=model.userData,k=0.42; // pose smoothing / animation blending
@@ -858,8 +903,8 @@ function animateModel(model,f,t){
  const targetYaw=f.facing>0?Math.PI/2:-Math.PI/2;
  model.rotation.y+=(targetYaw-model.rotation.y)*0.35;
  const breathe=Math.sin(t*0.005+f.walkPhase)*0.028;
- const stance=f.def&&/Capoeira|Lua/.test(f.def.style)?0.16:0;
- u.hips.position.y=1.04+breathe+stance-(f.blocking?0.1:0)-(f.state==='down'?0.55:0);
+ const fam=styleFamily(f.def);const stance=fam==='capoeira'?Math.sin(t*0.008)*0.09:fam==='grapple'?-0.12:fam==='boxing'?Math.abs(Math.sin(t*0.011))*0.05:0;
+ u.hips.position.y=1.02+breathe+stance-(f.blocking?0.1:0)-(f.state==='down'?0.55:0);
  if(u.aura){u.aura.rotation.z=t*0.002;const pulse=1+Math.sin(t*0.008)*0.08+(f.energy>=50?0.22:0);u.aura.scale.set(pulse,pulse,1);u.aura.material.opacity=f.energy>=50?0.95:0.55;}
  if(u.emblem){u.emblem.rotation.y=t*0.004;u.emblem.position.y=0.52+Math.sin(t*0.006)*0.015;}
  // target pose (guard stance), then blend toward it
@@ -881,19 +926,9 @@ function animateModel(model,f,t){
    const a=f.attack,total=a.atk.startup+a.atk.active+a.atk.recover;
    const pr=clamp(a.t/total,0,1),ext=Math.sin(Math.min(1,pr*1.65)*Math.PI);
    const wind=pr<0.28?Math.sin(pr/0.28*Math.PI*0.5):0; // anticipation wind-up
-   if(a.type==='light'||a.type==='air'){
-     P.aRx=-0.72+wind*0.35-ext*1.3;P.aRj=-1.08+ext*1.02;P.torsoY=-ext*0.6;P.torsoX=0.06+ext*0.2;P.hipsZ=ext*0.06;
-   }else if(a.type==='heavy'){
-     const kick=/Taekwondo|Savate|Capoeira|Muay|Karate|Kung|Silambam|Kalaripayattu|Lua|Jogo|Stick|Tahtib|Mau/.test(f.def.style);
-     if(kick){P.lRx=wind*0.4-ext*1.95;P.lRj=0.38-ext*0.32;P.torsoX=-ext*0.26;P.aLx=-0.85-ext*0.8;P.aRx=-0.72+ext*0.5;P.hipsZ=-ext*0.1;}
-     else{P.aLx=-0.88+wind*0.4-ext*1.35;P.aLj=-0.95+ext*0.9;P.torsoY=ext*0.75;P.torsoX=0.06+ext*0.32;P.hipsZ=ext*0.08;}
-   }else if(a.type==='throw'){
-     P.aLx=-1.5*ext-0.3;P.aRx=-1.5*ext-0.3;P.aLj=-0.4;P.aRj=-0.4;P.torsoX=ext*0.42;P.lLx=0.5*ext;
-   }else{ // special / ex
-     if(f.def.specialType==='spin'){model.rotation.y+=(f.facing>0?1:-1)*pr*Math.PI*4;P.lRx=-1.6*ext;P.aLx=-2.5*ext;P.aRx=-2.5*ext;P.aLz=1.1*ext;P.aRz=-1.1*ext;}
-     else if(f.def.specialType==='slam'){P.aLx=-2.9*ext;P.aRx=-2.9*ext;P.torsoX=ext*0.55;P.headX=ext*0.3;}
-     else{P.aRx=-2*ext;P.aRj=-0.08;P.torsoY=-ext*0.85;P.torsoX=0.06+ext*0.34;P.aLx=-0.85-ext*0.6;}
-   }
+   if(a.type==='special'&&f.def.specialType==='spin'){model.rotation.y+=(f.facing>0?1:-1)*pr*Math.PI*4;P.lRx=-1.6*ext;P.aLx=-2.5*ext;P.aRx=-2.5*ext;P.aLz=1.1*ext;P.aRz=-1.1*ext;}
+   else if(a.type==='special'&&f.def.specialType==='slam'){P.aLx=-2.9*ext;P.aRx=-2.9*ext;P.torsoX=ext*0.55;P.headX=ext*0.3;}
+   else applyMovePose(P,(a.move&&a.move.anim)||'jab',ext,wind,pr);
    // motion trails from striking limb
    u.trailT-=16;
    if(ext>0.45&&u.trailT<=0){u.trailT=42;trailGhost(f.x+f.facing*0.85,1.45+f.y,u.main);}

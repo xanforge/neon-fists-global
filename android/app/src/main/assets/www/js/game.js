@@ -27,7 +27,7 @@ const QUALITY_PRESETS={low:{label:'Low',pr:1,shadow:0,crowd:26,particles:0.45,pr
 function autoQualityTier(mem,cores,minSide){mem=mem||4;cores=cores||4;return (mem>=6&&cores>=6&&(minSide||0)>=500)?'high':(mem>=3&&cores>=4)?'medium':'low';}
 function makeFighter(def,x,facing){return{def,x,y:0,vx:0,vy:0,facing,hp:def.hp,maxhp:def.hp,energy:25,state:'idle',stateT:0,attack:null,hitDone:false,blocking:false,combo:0,comboT:0,wins:0,flash:0,walkPhase:0,inputSeq:'',seqT:0,ko:false,down:0,launched:0,personality:personalityFor(def)};}
 function checkComboString(def,seq){
- for(const c of def.combos){if(seq.endsWith(c.seq))return c;}
+ for(const c of movesetFor(def).combos){if(seq.endsWith(c.seq))return c;}
  return null;
 }
 function applyHit(att,def,atk,opts){
@@ -103,7 +103,7 @@ const SKINS=[
  {id:'ice',name:'Ice Circuit',color:'#a8e8ff',unlock:25},
  {id:'champion',name:'Champion Prism',color:'#c44dff',unlock:40}];
 function frameData(){return Object.keys(ATTACKS).map(k=>{const a=ATTACKS[k];return{move:k,startup:Math.round(a.startup/16.7),active:Math.round(a.active/16.7),recovery:Math.round(a.recover/16.7),damage:a.dmg,range:a.range,onBlock:a.unblockable?'unblockable':(k==='light'?-2:k==='heavy'?-9:-14)};});}
-function comboTrials(def){return def.combos.map((c,i)=>({n:i+1,seq:c.seq,name:c.name,goal:'Land '+c.seq.split('').join(' → ')+' ('+c.name+')'}));}
+function comboTrials(def){return movesetFor(def).combos.map((c,i)=>({n:i+1,seq:c.seq,name:c.name,goal:'Land '+c.seq.split('').join(' → ')+' ('+c.name+')'}));}
 function rivalFor(def){const others=FIGHTERS.filter(f=>f.id!==def.id);let h=0;for(const ch of def.id)h=(h*31+ch.charCodeAt(0))%997;return others[h%others.length];}
 function storyCards(def){const r=rivalFor(def);return[
  def.name+' of '+def.city+' enters the Global Circuit carrying '+def.style+' — and a point to prove.',
@@ -120,5 +120,35 @@ function validateCustomFighter(o){if(!o||typeof o!=='object')return null;const n
 const ARENA_TRANSITIONS={warri:'Warri Market Street',lagos:'Lagos Under-Bridge',tokyo:'Tokyo Subway Platform',nyc:'NYC Subway Car',rio:'Rio Street Carnival',bangkok:'Bangkok Night Market'};
 function transitionName(arena){return arena.transition||ARENA_TRANSITIONS[arena.id]||(arena.name+' — Lower Level');}
 
-if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost};}
+/* ---- v4 real fight moves per style family ---- */
+const STYLE_MOVES={
+ boxing:{label:'Boxing',stance:'peek-a-boo guard, chin tucked, bouncing on toes',light:[['Jab','jab'],['Lead Hook','hook'],['Body Jab','bodyjab']],heavy:[['Cross','cross'],['Rear Uppercut','uppercut'],['Overhand Right','overhand']],throw:[['Clinch Shove','clinch']],air:[['Leaping Hook','hook']],combos:[{seq:'LLHH',name:'Jab-Jab-Cross-Hook',moves:'Jab → Jab → Cross → Lead Hook'},{seq:'HLHL',name:'Cross-Hook-Uppercut',moves:'Cross → Lead Hook → Rear Uppercut → Jab'}]},
+ muay:{label:'Muay Thai — Eight Limbs',stance:'upright, light lead leg checking kicks',light:[['Teep (push kick)','teep'],['Lead Elbow','elbow'],['Switch Kick','roundhouse']],heavy:[['Rear Roundhouse','roundhouse'],['Clinch Knee','knee'],['Spinning Elbow','spinelbow']],throw:[['Clinch Dump','clinch']],air:[['Flying Knee','knee']],combos:[{seq:'LHLH',name:'Teep-Roundhouse-Elbow-Knee',moves:'Teep → Roundhouse → Elbow → Clinch Knee'},{seq:'HHLL',name:'Eight Limbs Barrage',moves:'Roundhouse → Knee → Elbow → Teep'}]},
+ karate:{label:'Karate',stance:'kamae guard, hips coiled',light:[['Kizami-zuki (lead punch)','jab'],['Mae-geri (front kick)','frontkick'],['Shuto-uke chop','chop']],heavy:[['Gyaku-zuki (reverse punch)','cross'],['Mawashi-geri (round kick)','roundhouse'],['Uraken backfist','backfist']],throw:[['O-soto-gari sweep','sweep']],air:[['Tobi-geri jumping kick','frontkick']],combos:[{seq:'LLHL',name:'Kizami-Gyaku-Mawashi',moves:'Kizami-zuki → Mae-geri → Gyaku-zuki → Chop'},{seq:'HLHH',name:'Dojo Barrage',moves:'Gyaku-zuki → Mae-geri → Mawashi-geri → Uraken'}]},
+ grapple:{label:'Grappling',stance:'low crouch, hands reaching for grips',light:[['Collar Tie Snap','clinch'],['Low Single Entry','shoot'],['Arm Drag','clinch']],heavy:[['Double-Leg Takedown','shoot'],['Hip Toss','hipthrow'],['Suplex','suplex']],throw:[['Ippon Seoi-nage','hipthrow']],air:[['Flying Armbar Entry','lock']],combos:[{seq:'LHHL',name:'Snap-Double-Suplex',moves:'Collar Tie → Double-Leg → Suplex → Arm Drag'},{seq:'HLHL',name:'Grip-to-Throw Chain',moves:'Hip Toss → Snap → Takedown → Collar Tie'}]},
+ capoeira:{label:'Capoeira',stance:'ginga sway, never still',light:[['Ginga Step Kick','capkick'],['Meia-lua de frente','capkick'],['Negativa Sweep','sweep']],heavy:[['Armada (spinning kick)','spinkick'],['Queixada','capkick'],['Au Batido','spinkick']],throw:[['Tesoura Scissor Takedown','sweep']],air:[['Macaco Flip Kick','spinkick']],combos:[{seq:'HLHL',name:'Ginga-Armada Flow',moves:'Armada → Ginga Kick → Queixada → Sweep'},{seq:'LLHH',name:'Roda Cyclone',moves:'Meia-lua → Negativa → Armada → Au Batido'}]},
+ kick:{label:'Kicking Arts',stance:'bladed stance, rear leg loaded',light:[['Front Snap Kick','frontkick'],['Side Kick','sidekick'],['Axe Kick','axekick']],heavy:[['Roundhouse Kick','roundhouse'],['Back Kick','backkick'],['Spinning Hook Kick','spinkick']],throw:[['Leg Sweep','sweep']],air:[['Jumping Back Kick','backkick']],combos:[{seq:'LLHL',name:'Snap-Side-Roundhouse',moves:'Front Snap → Side Kick → Roundhouse → Axe Kick'},{seq:'HLHH',name:'Tornado Chain',moves:'Roundhouse → Front Snap → Spinning Hook → Back Kick'}]},
+ kungfu:{label:'Kung Fu',stance:'low horse stance, flowing hands',light:[['Chain Punch','jab'],['Palm Strike','palm'],['Crane Beak','chop']],heavy:[['Dragon Palm','palm'],['Tiger Claw Rake','claw'],['Whirlwind Kick','spinkick']],throw:[['Shuai Jiao Throw','hipthrow']],air:[['Butterfly Kick','spinkick']],combos:[{seq:'LLLH',name:'Chain-Palm-Dragon',moves:'Chain Punch → Chain Punch → Palm → Dragon Palm'},{seq:'HLHL',name:'Five Animals Flow',moves:'Tiger Claw → Crane Beak → Whirlwind → Palm'}]},
+ krav:{label:'Krav Maga / Self-Defence',stance:'hands up, scanning, explosive',light:[['Palm Heel Strike','palm'],['Groin Kick','frontkick'],['Hammerfist','hammer']],heavy:[['Elbow Strike','elbow'],['Knee Strike','knee'],['360 Defence Counter','cross']],throw:[['Headlock Takedown','hipthrow']],air:[['Jumping Hammerfist','hammer']],combos:[{seq:'LLHH',name:'Burst Counter',moves:'Palm Heel → Groin Kick → Elbow → Knee'},{seq:'HLHL',name:'Neutraliser Chain',moves:'Elbow → Palm → Knee → Hammerfist'}]},
+ weapon:{label:'Stick / Staff Arts',stance:'weapon chambered, bouncing footwork',light:[['Angle-1 Strike','stick'],['Punyo Thrust','stick'],['Low Sweep Strike','sweep']],heavy:[['Abanico Fan Strike','stickspin'],['Overhead Smash','hammer'],['Spinning Staff','stickspin']],throw:[['Disarm & Sweep','sweep']],air:[['Leaping Overhead','hammer']],combos:[{seq:'HLHL',name:'Abanico Chain',moves:'Abanico → Angle-1 → Spinning Staff → Punyo'},{seq:'LLHH',name:'Staff Rain',moves:'Angle-1 → Low Sweep → Overhead → Abanico'}]},
+ brawler:{label:'Street Brawler',stance:'loose guard, swinging from the hips',light:[['Haymaker Jab','jab'],['Body Shot','bodyjab'],['Headbutt Feint Hook','hook']],heavy:[['Wild Overhand','overhand'],['Shoulder Charge','shoulder'],['Ground Pound','hammer']],throw:[['Bear Hug Slam','suplex']],air:[['Diving Elbow','elbow']],combos:[{seq:'LHHL',name:'Street Barrage',moves:'Jab → Overhand → Shoulder Charge → Body Shot'},{seq:'HLHH',name:'No Rules Chain',moves:'Overhand → Hook → Ground Pound → Shoulder Charge'}]}
+};
+function styleFamily(def){const s=(def&&def.style||'').toLowerCase();
+ if(/muay/.test(s))return'muay';
+ if(/capoeira|lua/.test(s))return'capoeira';
+ if(/wrestling|judo|sambo|glima|pehlwani|pankration|lucha|aikido/.test(s))return'grapple';
+ if(/karate/.test(s))return'karate';
+ if(/kung|kalaripayattu/.test(s))return'kungfu';
+ if(/krav/.test(s))return'krav';
+ if(/stick|staff|silambam|tahtib|jogo|mau|spear/.test(s))return'weapon';
+ if(/taekwondo|savate/.test(s))return'kick';
+ if(/boxing|dambe/.test(s))return'boxing';
+ return'brawler';}
+function movesetFor(def){const fam=STYLE_MOVES[styleFamily(def)];
+ const combos=(def.combos||[]).concat(fam.combos.filter(c=>!(def.combos||[]).some(x=>x.seq===c.seq)));
+ ['LHLH','HLLH'].forEach((seq,i)=>{if(combos.length<4&&!combos.some(c=>c.seq===seq))combos.push({seq,name:fam.label+' Chain '+(i+1),moves:fam.light[0][0]+' → '+fam.heavy[0][0]+' → '+fam.light[1%fam.light.length][0]+' → '+fam.heavy[1%fam.heavy.length][0]});});
+ return{family:styleFamily(def),label:fam.label,stance:fam.stance,light:fam.light,heavy:fam.heavy,throw:fam.throw,air:fam.air,combos};}
+function moveFor(def,type,idx){const ms=movesetFor(def);const list=ms[type]||ms.light;const m=list[Math.abs(idx||0)%list.length];return{name:m[0],anim:m[1],type};}
+
+if(typeof module!=='undefined'&&module.exports){module.exports={QUALITY_PRESETS,autoQualityTier,FIGHTERS,ARENAS,ATTACKS,DIFF,PERSONALITIES,personalityFor,BOSS,SKINS,frameData,comboTrials,rivalFor,storyCards,makeTournament,survivalScaling,rankTier,encodeCode,decodeCode,validateCustomFighter,transitionName,STYLE_MOVES,styleFamily,movesetFor,moveFor,makeFighter,applyHit,aiThink,roundWinner,checkComboString,clamp,isCounterHold,hazardDamage,exCost};}
 
