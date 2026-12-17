@@ -84,12 +84,13 @@ t('10 arenas with transitions',()=>{
 });
 // --- v3.0.0 visual overhaul ---
 t('graphics quality presets + auto tier',()=>{
- assert.deepStrictEqual(Object.keys(g.QUALITY_PRESETS),['low','medium','high']);
+ assert.deepStrictEqual(Object.keys(g.QUALITY_PRESETS),['low','medium','high','ultra']);
  assert(g.QUALITY_PRESETS.low.pr<g.QUALITY_PRESETS.high.pr);
  assert(g.QUALITY_PRESETS.low.crowd<g.QUALITY_PRESETS.high.crowd);
  assert.strictEqual(g.QUALITY_PRESETS.low.shadow,0);
  assert(g.QUALITY_PRESETS.high.glow&&!g.QUALITY_PRESETS.low.glow);
- assert.strictEqual(g.autoQualityTier(8,8,800),'high');
+ assert.strictEqual(g.autoQualityTier(8,8,800),'ultra');
+ assert.strictEqual(g.autoQualityTier(6,6,600),'high');
  assert.strictEqual(g.autoQualityTier(4,4,400),'medium');
  assert.strictEqual(g.autoQualityTier(2,2,360),'low');
 });
@@ -233,4 +234,30 @@ t('character depth: every fighter+boss backstory/personality/rival/voice/entranc
  assert(cp.backstory&&cp.voice.win&&cp.entrance&&g.detailedStats(c).heart>0);
 });
 
+t('distinguishable faces: unique profile + hairstyle/expression variety per fighter+boss',()=>{
+ const all=[...g.FIGHTERS,g.BOSS];
+ const keys=all.map(f=>JSON.stringify(g.faceProfileFor(f)));
+ assert.strictEqual(new Set(keys).size,all.length,'every face profile unique');
+ assert(new Set(all.map(f=>g.faceProfileFor(f).hairStyle)).size>=18,'hairstyles varied');
+ assert(new Set(all.map(f=>g.faceProfileFor(f).expression)).size>=7,'expressions varied');
+ assert(new Set(all.map(f=>g.faceProfileFor(f).shape)).size>=5,'face shapes varied');
+ assert(all.filter(f=>g.faceProfileFor(f).facialHair!=='none').length>=8,'facial hair present');
+ assert(all.filter(f=>g.faceProfileFor(f).mark!=='none').length>=15,'distinguishing marks present');
+ all.forEach(f=>{const p=g.faceProfileFor(f);
+   assert(g.FACE_OPTIONS.hairStyle.includes(p.hairStyle)&&g.FACE_OPTIONS.expression.includes(p.expression));
+   assert(p.jaw>=0.7&&p.jaw<=1.35&&p.cheek>=0.8&&p.cheek<=1.25);});
+ const custom=g.validateCustomFighter({name:'FaceTest',face:{shape:'square',hairStyle:'afro',facialHair:'goatee',expression:'scowl',mark:'scar-brow',jaw:9,eyeColour:'red'}});
+ assert.strictEqual(custom.face.hairStyle,'afro');assert.strictEqual(custom.face.expression,'scowl');
+ assert.strictEqual(custom.face.jaw,1.35,'jaw clamped');assert.strictEqual(custom.face.eyeColour,'#241408');
+ assert.strictEqual(g.faceProfileFor(custom).facialHair,'goatee');
+});
+
+t('v7 high-poly LOD presets scale segments/textures/hair',()=>{
+ const q=g.QUALITY_PRESETS;
+ assert(q.low.segments<q.medium.segments&&q.medium.segments<q.high.segments&&q.high.segments<q.ultra.segments);
+ assert.strictEqual(q.ultra.segments,64);assert.strictEqual(q.ultra.texture,1024);
+ assert(q.ultra.hairStrands>=140&&q.high.hairStrands>=72&&q.low.hairStrands===0);
+ assert(q.ultra.detail&&q.high.detail&&!q.low.detail);
+ assert.deepStrictEqual([q.low.lod,q.medium.lod,q.high.lod,q.ultra.lod],[0,1,2,3]);
+});
 console.log(n+' tests passed');

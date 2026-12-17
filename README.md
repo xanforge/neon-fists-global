@@ -4,6 +4,9 @@ Original 3D arena fighting game by Blxkhearted Xvn. No copied characters, moves,
 
 **Play:** https://neon-fists-global.vercel.app
 
+## v7.0.0 High-Poly Realistic Characters
+Ultra LOD: 64-segment subdivided sculpted meshes, 1024px procedural PBR skin/cloth/denim/tattoo textures with bump maps, muscle anatomy (pecs/abs/obliques/lats/biceps/triceps/forearms/quads/calves), face contour/pore overlay, eyelids/lip volume, 140 strand-hair tubes, fingers, veins, tattoo sleeve/chest ink, cloth wrinkle rings/seam stitching, shoe tread. LOD quality: Low 12-seg/256px, Medium 24/512, High 40/1024/72 strands, Ultra 64/1024/140 strands (Auto picks by device). Visual proof: https://neon-fists-global.vercel.app/?demo=realistic and `preview/preview-realistic.png` (labelled preview render; headless WebGL screenshot blocked in sandbox). Honest limit: procedural Three.js, not mocap/hand-sculpted Def Jam assets.
+
 ## v6.1.0 Character Depth
 All 30 fighters + Obsidian: backstory, personality, motivation, weakness, 15 mutual rivalries, detailed 9-stat profiles, spoken voice lines (intro/taunt/win/lose/special/rival) with per-fighter pitch/rate, and signature entrances animated in the intro. Story/VS/select screens surface the lore.
 
@@ -18,7 +21,7 @@ Free sidestep depth movement (Q/E, touch IN/OUT) around the full circular arena,
 - 6 skins unlock by wins; supporter pack honest placeholder
 
 ## Features
-- Three.js WebGL 3D arenas (6 neon global stages), procedurally built low-poly fighters with distinct colours, builds, accessories and silhouettes, procedural punch/kick/block/special/KO animation, dynamic camera, shadows, neon rim lighting, hit particles and screen shake
+- Three.js WebGL 3D arenas (6 neon global stages), procedurally built high-poly realistic fighters (LOD-scaled) with distinct colours, builds, accessories and silhouettes, procedural punch/kick/block/special/KO animation, dynamic camera, shadows, neon rim lighting, hit particles and screen shake
 - **30 fighters, 30 martial-arts styles** (boxing, muay thai, karate, taekwondo, capoeira, wrestling, judo, kung fu, krav maga, savate, dambe, silambam, kalaripayattu, pankration and more) across global cities, each with distinct stats, special move and **28 named combo strings**
 - Combo-string system: 28 combos per fighter, 4-input strings over Light/Heavy/Throw-finisher (L/H/T), each with a real style-move breakdown; full list in Training trials
 - Meter: EX dash strike at 25 energy, full special at 50 (projectile / dash / spin / slam by fighter)

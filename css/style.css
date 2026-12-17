@@ -148,3 +148,10 @@ body.dimension #vignette{background:radial-gradient(ellipse at center,transparen
 .quote{font-style:italic;color:#fff;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .lore{border-top:1px solid rgba(255,255,255,.25);margin-top:10px;padding-top:4px;position:relative;z-index:1}
 .vs-card small{color:#c3cdf5;line-height:1.4}
+
+/* v6.1 drawn face portraits */
+.face-svg{display:block;margin:0 auto;border-radius:14px;max-width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.card .face-svg{width:72px}.preview .face-svg{width:150px}.vs-card .face-svg{width:150px}
+.portrait .face-svg{width:100%;height:100%;border-radius:0;filter:none}
+.face-note{font-weight:800;color:#ffd94d;text-transform:capitalize}
+@media (max-width:760px){.preview .face-svg{width:110px}.vs-card .face-svg{width:96px}}

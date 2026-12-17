@@ -35,8 +35,8 @@ function sidestepVector(f,foe,dir){const fv=facingVector(f,foe);return{x:-fv.z*d
 function dimensionReady(f){return f.energy>=DIMENSION_COST&&!(f.dimT>0);}
 function activateDimension(f){if(!dimensionReady(f))return false;f.energy-=DIMENSION_COST;f.dimT=DIMENSION_MS;return true;}
 function timeScaleFor(f,foe){if(f.dimT>0)return 1.12;if(foe&&foe.dimT>0)return 0.32;return 1;}
-const QUALITY_PRESETS={low:{label:'Low',pr:1,shadow:0,crowd:26,particles:0.45,props:0,glow:false},medium:{label:'Medium',pr:1.5,shadow:1024,crowd:56,particles:0.8,props:1,glow:true},high:{label:'High',pr:2,shadow:2048,crowd:96,particles:1.25,props:2,glow:true}};
-function autoQualityTier(mem,cores,minSide){mem=mem||4;cores=cores||4;return (mem>=6&&cores>=6&&(minSide||0)>=500)?'high':(mem>=3&&cores>=4)?'medium':'low';}
+const QUALITY_PRESETS={low:{label:'Low',pr:1,shadow:0,crowd:26,particles:0.45,props:0,glow:false,lod:0,segments:12,texture:256,hairStrands:0,detail:false},medium:{label:'Medium',pr:1.5,shadow:1024,crowd:56,particles:0.8,props:1,glow:true,lod:1,segments:24,texture:512,hairStrands:24,detail:true},high:{label:'High',pr:2,shadow:2048,crowd:96,particles:1.25,props:2,glow:true,lod:2,segments:40,texture:1024,hairStrands:72,detail:true},ultra:{label:'Ultra — Realistic',pr:2,shadow:2048,crowd:110,particles:1.4,props:2,glow:true,lod:3,segments:64,texture:1024,hairStrands:140,detail:true}};
+function autoQualityTier(mem,cores,minSide){mem=mem||4;cores=cores||4;return (mem>=8&&cores>=8&&(minSide||0)>=700)?'ultra':(mem>=6&&cores>=6&&(minSide||0)>=500)?'high':(mem>=3&&cores>=4)?'medium':'low';}
 function makeFighter(def,x,facing,z){return{def,x,z:z||0,y:0,vx:0,vz:0,vy:0,facing,fx:facing,fz:0,dimT:0,sidestep:0,hp:def.hp,maxhp:def.hp,energy:25,state:'idle',stateT:0,attack:null,hitDone:false,blocking:false,combo:0,comboT:0,wins:0,flash:0,walkPhase:0,inputSeq:'',seqT:0,ko:false,down:0,launched:0,personality:personalityFor(def)};}
 function checkComboString(def,seq){
  const combos=movesetFor(def).combos.slice().sort((a,b)=>b.seq.length-a.seq.length);
@@ -234,18 +234,19 @@ const FACE_PROFILES={
  ravi:['oval',0.9,0.96,'thick','almond','straight','medium','waves','mustache','grin','gap-tooth','#201206'],
  nia:['heart',0.84,1.04,'arched','bright','broad','full','afro','none','confident','earring','#160c04'],
  obsidian:['diamond',1.15,1.02,'angled','narrow','aquiline','thin','shaved-side','soul-patch','cold','tattoo','#c44dff']};
-function faceFromTuple(t){return{shape:t[0],jaw:t[1],cheek:t[2],brow:t[3],eyes:t[4],nose:t[5],lips:t[6],hairStyle:t[7],facialHair:t[8],expression:t[9],mark:t[10],eyeColour:t[11]};}
+const FACE_HAIR_COLOURS={zara:'#140d08',kade:'#100a06',vex:'#3a2415',ren:'#16100c',jax:'#140d08',luna:'#2e1a0e',niran:'#120c07',minjun:'#16100c',mei:'#120c07',ivan:'#8a8f98',yuki:'#1a120c',noa:'#4a2e18',diego:'#140d08',ama:'#0e0906',sana:'#140d08',finn:'#8a4a22',anya:'#d8b25e',mateo:'#140d08',priya:'#100a06',elias:'#c8c4bc',zola:'#0e0906',hana:'#3a2412',omar:'#140d08',ines:'#4a2c16',boris:'#3a2a1a',aiko:'#16100c',tane:'#120c07',freya:'#e0c078',ravi:'#100a06',nia:'#0e0906',obsidian:'#3a1a5e'};
+function faceFromTuple(t,id){return{hairColour:FACE_HAIR_COLOURS[id]||'#241408',shape:t[0],jaw:t[1],cheek:t[2],brow:t[3],eyes:t[4],nose:t[5],lips:t[6],hairStyle:t[7],facialHair:t[8],expression:t[9],mark:t[10],eyeColour:t[11]};}
 function sanitizeFace(o){
  o=(o&&typeof o==='object')?o:{};
  const pick=(k,def)=>FACE_OPTIONS[k].includes(o[k])?o[k]:def;
  return{shape:pick('shape','oval'),jaw:clamp(+o.jaw||0.95,0.7,1.35),cheek:clamp(+o.cheek||1,0.8,1.25),
   brow:pick('brow','straight'),eyes:pick('eyes','almond'),nose:pick('nose','straight'),lips:pick('lips','medium'),
   hairStyle:pick('hairStyle','crop'),facialHair:pick('facialHair','none'),expression:pick('expression','confident'),
-  mark:pick('mark','none'),eyeColour:/^#[0-9a-f]{6}$/i.test(o.eyeColour||'')?o.eyeColour:'#241408'};}
+  mark:pick('mark','none'),hairColour:/^#[0-9a-f]{6}$/i.test(o.hairColour||'')?o.hairColour:null,eyeColour:/^#[0-9a-f]{6}$/i.test(o.eyeColour||'')?o.eyeColour:'#241408'};}
 function faceProfileFor(def){
  if(!def)return sanitizeFace(null);
  if(def.face)return sanitizeFace(def.face);
- if(FACE_PROFILES[def.id])return faceFromTuple(FACE_PROFILES[def.id]);
+ if(FACE_PROFILES[def.id])return faceFromTuple(FACE_PROFILES[def.id],def.id);
  // deterministic distinct face for any other/custom def without one
  let h=0;const s=String(def.id||def.name||'fighter');for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;
  const at=(arr,shift)=>arr[(h>>shift)%arr.length];

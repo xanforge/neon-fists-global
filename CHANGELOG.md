@@ -1,4 +1,18 @@
-## 6.1.0 — Character Depth
+## 7.0.0 — High-Poly Realistic Characters
+- New Ultra quality/LOD tier: 64-segment subdivided sculpted character meshes, 1024px PBR canvas textures (skin pores/contour, cloth weave/folds/stitching, denim, tattoo ink) with bump maps, MeshPhysicalMaterial clearcoat/sheen
+- Sculpted anatomy: brow ridge/masseter, traps/lats/obliques/serratus/abs blocks, biceps/triceps/forearm flexors+extensors, quads/vastus/calves/soleus, neck tendons, veins
+- Face detail overlay (pores, cheek contour, stubble/freckle/scar fields), eyelids, eye shine, lip volume; 140 strand-hair tubes on Ultra (72 High, 24 Medium, 0 Low)
+- Fingers over gloves, tattoo sleeve + chest ink, sleeve/pants wrinkle rings, seam stitching, shoe tread blocks
+- LOD presets Low/Medium/High/Ultra scale segments (12/24/40/64), texture size (256/512/1024/1024) and hair strands; Auto tier can select Ultra on strong devices; settings show character LOD
+- `?demo=realistic` close-up Ultra demo for visual proof; preview render in `preview/preview-realistic.png`
+- Honest limit: procedural Three.js — closer to Def Jam clarity, not mocap/hand-modelled assets
+
+## 6.1.0 — Character Depth + Distinct Faces
+- Distinguishable drawn faces (Def Jam direction): every fighter + boss has a hand-authored face profile — face shape, jaw/cheek width, brow style, eye shape/colour, nose, lips, hairstyle (braids/locs/afro/mohawk/bun/ponytail/headwrap/bald/...), facial hair (full beard/goatee/mustache/chinstrap/stubble/...), resting expression and a distinguishing mark (scar, freckles, mole, tattoo, gold tooth, earring, nose ring...); no two profiles match
+- Illustrated SVG face portraits on select cards, preview, VS/story cards and HUD portraits (replacing emoji/initials); 3D models build the same features as geometry (cheekbones, chin, irises, nostrils, teeth, marks, hairstyles, facial hair)
+- Live facial expressions in fight: blinking, hit grimace, attack intensity brows, victory grin, KO eyes
+- Creator gains Face controls (shape/hairstyle/facial hair/expression/brows/eyes/nose/lips/mark), saved + share-coded with the fighter
+- Honest limit: stylised procedural/drawn faces, not hand-modelled likenesses
 - Every one of the 30 fighters + boss Obsidian now has authored detail: epithet, age/height/record, personality traits, backstory, motivation, weakness
 - 15 mutual rivalries with written feud history (Warri vs Lagos, savate purist vs flamenco, judo vs glima, dambe vs Zulu stick...); story mode cards use the lore; VS screen flags RIVALRY MATCH
 - Detailed 0-100 stats in character select: Power/Speed/Health/Technique/Defense/Stamina/Reach/Aggression/Heart
