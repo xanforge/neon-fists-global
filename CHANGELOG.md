@@ -1,0 +1,23 @@
+# Changelog
+
+## v2.0.0 — 2026-12-17
+- Feel: hit-stop, impact flash frames, animation/position blending, synthesized impact/crowd sounds, announcer voice (speech synthesis, toggleable), original WebAudio stage music per city (toggleable), combo camera zoom, finisher cinematic orbit.
+- Depth: throws/grapples (T / THROW, unblockable, knockdown), air attacks + juggle bonus, wake-up options (roll/reversal/guard), AI personalities per fighter (rushdown/turtle/counter/grappler/zoner/trickster/balanced), frame-data table + combo trials in Training (pause).
+- Content: Story mode with per-fighter rival + cutscene cards, 8-fighter Tournament bracket, Survival endless with scaling + partial heal, boss fighter Obsidian (unlock: clear Arcade/Story, win Tournament, or 10 wins), 10 arenas (added Paris, Seoul, Mumbai, Cairo) with stage transitions on environment slams.
+- Multiplayer/viral (async, honest): challenge codes (NFCH-), ghost replay codes (NFRP-, recorded P1 inputs), custom fighter creator + share codes (NFCF-, clamped/validated, checksum tamper-reject), async ranked ladder (Bronze→Neon Legend). Real-time online versus is NOT in this build — it needs a server/accounts; it is the next step, not faked.
+- Money: 6 cosmetic skins unlock free by wins; supporter pack remains an honest placeholder, no checkout. Play still needs $25 dev account + private upload key.
+- Tests: 15/15. APK/AAB 2.0.0 (dev-signed), itch zip refreshed.
+
+## v1.0.0 — 2026-12-17
+- Launch: 30 fighters/30 styles, 6 arenas, arcade/versus/training/local 2P, interactables, counter-hold, EX/special meter, finisher, PWA + APK + itch zip.
+
+## v3.0.0 — Graphics & UI Overhaul (2026-12-17)
+- Fighters: detailed procedural bodies — faces (eyes/brows/nose/mouth/ears), hair + accessories, open-jacket clothing layers with cloth texture, chest/pecs, belt+buckle, muscle proportions per build/style (grapplers bulkier, kickers longer legs), sleeved arms, detailed gloves with cuffs/thumbs, knee pads, detailed shoes, pulsing aura rings.
+- Animation: pose blending/smoothing, idle breathing bounce, walk cycles with arm swing, anticipation wind-up, block/hit reactions, progressive KO fall, victory pose, motion trails from striking limbs.
+- Lighting/materials: ACES tone mapping, sRGB, rim lights, tracking spotlights, floor glow, fog, reflective floor texture + mirrored fighter reflections (High), neon emissive accents.
+- Arenas: textured reflective floor with centre logo, neon rings/halos, danger posts, textured skyline with lit windows, light pillars/beams, main sign + billboards, city-specific props (torii, Cristo, tuk-tuks, taxi, Eiffel, pyramids, hanok, rickshaw, danfo), sweeping searchlights, tiered animated crowd, dust motes.
+- Effects: shaped impact sparks, shockwave rings, projectile core/halo/ring + trails, impact flash overlay, finisher cinematic letterbox.
+- UI: AAA title screen with slanted neon menu, character select with large preview/stats/style/combos + hover preview, stage select cards, VS screen, HUD portraits + ghost damage bars + segmented meter + round label/pips + danger timer + pop combo counter, results banners, polished touch controls with labels/held state, transitions, focus-visible + reduced-motion support.
+- Settings: graphics quality Low/Medium/High/Auto (auto-detects device), sound/music/announcer, accessibility screen-shake + impact-flash toggles. Quality also switchable from title and pause.
+- All v2 systems kept: story, tournament, survival, boss, ranked, trials, codes, creator, skins, interactables, pickups, crowd meter.
+- Tests: 16/16.

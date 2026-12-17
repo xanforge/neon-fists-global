@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Neon Fists: Global — Arena Fighter</title>
+<meta name="description" content="Neon Fists: Global v3. A free 3D arena fighting game. 30 fighters + boss + custom fighters, 30 styles, 10 neon arenas, story/tournament/survival/ranked, combo trials, challenge codes. Play in your browser, offline capable.">
+<meta name="theme-color" content="#070812">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Fists">
+<meta property="og:title" content="Neon Fists: Global">
+<meta property="og:description" content="30 fighters. 30 styles. 10 neon arenas. One champion. Free 3D arena fighter, play in browser.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540" aria-label="Neon Fists fighting arena"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flashFx" aria-hidden="true"></div>
+  <div class="letterbox top" aria-hidden="true"></div>
+  <div class="letterbox bottom" aria-hidden="true"></div>
+
+  <div id="hud" class="hidden">
+    <div class="bar-wrap left">
+      <div class="portrait" id="p1portrait" aria-hidden="true"><span>Z</span></div>
+      <div class="bar-stack">
+        <div class="name-row"><span id="p1name">P1</span><span id="p1wins" class="wins" aria-label="rounds won"></span></div>
+        <div class="bar"><div id="p1ghost" class="ghost"></div><div id="p1hp" class="hp"></div><div class="bar-shine"></div></div>
+        <div class="bar energy"><div id="p1en" class="en"></div><i class="seg" style="left:25%"></i><i class="seg" style="left:50%"></i><i class="seg" style="left:75%"></i></div>
+      </div>
+    </div>
+    <div id="timerWrap"><div id="timer">60</div><div id="roundLabel">ROUND 1</div></div>
+    <div class="bar-wrap right">
+      <div class="bar-stack">
+        <div class="name-row"><span id="p2wins" class="wins" aria-label="rounds won"></span><span id="p2name">P2</span></div>
+        <div class="bar"><div id="p2ghost" class="ghost"></div><div id="p2hp" class="hp"></div><div class="bar-shine"></div></div>
+        <div class="bar energy"><div id="p2en" class="en"></div><i class="seg" style="left:25%"></i><i class="seg" style="left:50%"></i><i class="seg" style="left:75%"></i></div>
+      </div>
+      <div class="portrait" id="p2portrait" aria-hidden="true"><span>J</span></div>
+    </div>
+    <div id="combo" class="hidden"></div>
+    <div id="announce" class="hidden"></div>
+    <button id="pauseBtn" aria-label="Pause">❚❚</button>
+  </div>
+
+  <section id="screen" aria-live="polite"></section>
+
+  <div id="touch" class="hidden">
+    <div class="pad left-pad">
+      <button data-k="left" aria-label="Move left">◀</button>
+      <button data-k="right" aria-label="Move right">▶</button>
+      <button data-k="jump" aria-label="Jump">▲</button>
+    </div>
+    <div class="pad right-pad">
+      <button data-k="block" class="blk"><b>🛡</b><small>BLK</small></button>
+      <button data-k="light" class="lgt"><b>✊</b><small>LIGHT</small></button>
+      <button data-k="heavy" class="hvy"><b>💥</b><small>HEAVY</small></button>
+      <button data-k="special" class="spc"><b>⚡</b><small>SPECIAL</small></button>
+      <button data-k="throw" class="thr"><b>🤼</b><small>THROW</small></button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>if(!window.THREE)document.write('<script src="js/three.min.js"><\/script>')</script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

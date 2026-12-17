@@ -1,0 +1,49 @@
+# Neon Fists: Global
+
+Original 3D arena fighting game by Blxkhearted Xvn. No copied characters, moves, names or assets — genre mechanics only.
+
+**Play:** https://neon-fists-global.vercel.app
+
+## v2.0.0 highlights
+- Hit-stop, impact frames, announcer + per-city synth stage music, combo camera zoom, finisher cinematic
+- Throws, air combos/juggles, wake-up options, AI personalities, frame data + combo trials
+- Story mode (rivalries), Tournament bracket, Survival endless, boss Obsidian, 10 arenas with stage transitions
+- Async multiplayer: challenge codes, ghost replay codes, custom fighter creator/share codes, ranked ladder. Real-time online is next step (needs server/accounts) — not faked
+- 6 skins unlock by wins; supporter pack honest placeholder
+
+## Features
+- Three.js WebGL 3D arenas (6 neon global stages), procedurally built low-poly fighters with distinct colours, builds, accessories and silhouettes, procedural punch/kick/block/special/KO animation, dynamic camera, shadows, neon rim lighting, hit particles and screen shake
+- **30 fighters, 30 martial-arts styles** (boxing, muay thai, karate, taekwondo, capoeira, wrestling, judo, kung fu, krav maga, savate, dambe, silambam, kalaripayattu, pankration and more) across global cities, each with distinct stats, special move and two named combo strings
+- Combo-string system: chain Light/Heavy in your fighter's sequence for bonus damage
+- Meter: EX dash strike at 25 energy, full special at 50 (projectile / dash / spin / slam by fighter)
+- Counter-hold: perfectly timed block catches a strike and throws the attacker
+- Interactables: breakable/launchable crates and barrels (AI uses them too), danger-zone arena edges, environment slams, health/energy/bling pickups, animated crowd with crowd-energy meter
+- Non-graphic neon finisher presentation on match-winning KO
+- Modes: Arcade ladder (6 fights, story cards, champion ending), Versus AI, Training (move list), Local 2P same keyboard; Easy/Normal/Hard
+- Best-of-3 rounds, health/energy bars, combo counter, synthesized WebAudio SFX (no audio assets)
+- Progression in localStorage: wins/KOs/best combo/arcade clears/fighters beaten, Gold skin unlock at 5 wins, shareable score card
+- Touch controls + keyboard, responsive portrait/landscape, installable offline PWA
+- Supporter pack is an honest waitlist placeholder — no checkout
+
+## Controls
+- P1: A/D move, W jump, S block, F light, G heavy, H EX/special, T throw. Wake-up on knockdown: F roll / G reversal / S guard. Air: F/G mid-jump
+- P2 (local): Arrow keys move/jump/block, , light, . heavy, / EX/special
+- Touch: on-screen pad and LIGHT/HEAVY/BLK/SPECIAL/THROW buttons
+
+## Depth note (honest)
+Fighters share a procedural humanoid rig with per-fighter build (slim/stocky/heavy/tall), colours, skin/hair, accessory (cap, mask, hood, headband, mohawk, ponytail, bun, beard, chain, armband, beads, braid) and style-flavoured heavy attacks (kick styles kick, others power-punch), plus fully distinct style/combo/special/stat data. They are not 30 hand-modelled unique meshes.
+
+## Size
+Web payload ~97 KB inline deploy + Three.js from CDN (655 KB, cached by service worker; local copy bundled in itch zip/APK for offline). itch zip ~195 KB compressed. APK ~206 KB.
+
+## Develop
+- `node tests/game.test.js` — combat/AI/combo/counter/hazard/EX tests
+- Deploy: Vercel project `neon-fists-global` (inline files; Three.js via CDN with local fallback in itch/APK builds)
+- itch.io package: `itch/neon-fists-global-web.zip` (index.html at root, playable in browser; suggested embed 960x540 landscape, fullscreen on)
+- Android: `bash android/build-manual.sh` → `dist/neon-fists-global-2.0.0.apk` (dev signing; Play needs private upload key + $25 dev account)
+
+## Integration point
+Add to link page (alien-season repo, not edited here): "Neon Fists: Global — 3D arena fighter" → https://neon-fists-global.vercel.app
+
+## v3.0.0 Graphics & UI Overhaul
+Detailed procedural fighters (faces, hair, clothing layers, gloves/shoes, muscle proportions), blended articulated animation, ACES tone mapping + rim/spot lighting, reflective arena floors with mirrored reflections on High, city-specific arena props, tiered crowd, searchlights, particles/shockwaves/trails, finisher letterbox. AAA menus: title screen, character select with large preview, stage select, VS screen, portrait HUD with ghost bars, results banners, polished touch controls. Graphics quality Low/Medium/High/Auto in Settings (also title/pause) with screen-shake/flash accessibility toggles. Preview renders in `preview/` (stylised renders, not live screenshots).
