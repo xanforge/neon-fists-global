@@ -41,6 +41,8 @@ body.cinematic .letterbox{height:7vh}
 @keyframes timerPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
 #roundLabel{font-size:clamp(9px,1.8vw,13px);font-weight:900;letter-spacing:.35em;color:#b9c4ff;text-shadow:0 2px 6px #000}
 #combo{position:absolute;top:21%;right:4%;text-align:right;font-size:clamp(26px,6.5vw,54px);font-weight:1000;font-style:italic;line-height:.95;color:var(--gold);text-shadow:0 0 20px #ff7a00,0 4px 0 rgba(0,0,0,.55);transform:rotate(-4deg)}
+#inputBuffer{position:absolute;left:3%;bottom:19%;font-size:clamp(15px,2.6vw,22px);font-weight:900;letter-spacing:.12em;color:#fff;background:rgba(7,8,24,.62);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:5px 12px;text-shadow:0 2px 6px #000}
+#inputBuffer small{display:block;font-size:.62em;letter-spacing:.18em;color:var(--gold)}
 #combo small{display:block;font-size:.38em;letter-spacing:.3em;color:#fff}
 #combo.pop{animation:comboPop .18s ease-out}
 @keyframes comboPop{0%{transform:rotate(-4deg) scale(1.35)}100%{transform:rotate(-4deg) scale(1)}}
@@ -155,3 +157,11 @@ body.dimension #vignette{background:radial-gradient(ellipse at center,transparen
 .portrait .face-svg{width:100%;height:100%;border-radius:0;filter:none}
 .face-note{font-weight:800;color:#ffd94d;text-transform:capitalize}
 @media (max-width:760px){.preview .face-svg{width:110px}.vs-card .face-svg{width:96px}}
+
+/* ===== UI audit 2026-12-26 ===== */
+#pauseBtn{min-height:44px;min-width:64px}
+@media (orientation:portrait){#pauseBtn{bottom:calc(168px + env(safe-area-inset-bottom))}} /* clear of touch pads */
+.controls-details{max-width:700px;margin:12px auto 0;color:#98a5dc;font-size:12px;line-height:1.55;text-align:left}
+.title-panel .controls-details{margin-left:0}
+.controls-details summary{cursor:pointer;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#cfd8ff;min-height:44px;display:flex;align-items:center}
+.controls-details summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
